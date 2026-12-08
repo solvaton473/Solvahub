@@ -1,29 +1,73 @@
-# SolvaHub — interactive founder prototype v0.1.1
+# SolvaHub — Website Prototype v0.1.2
 
-Open `index.html` in a current web browser. No installation, API keys or external dependencies are needed for the prototype. Internet access is required to open external contact links. For local development, run `python -m http.server 8000` from this directory and open `http://localhost:8000`.
+**By Solvaton Enterprises**  
+Imagine. Build. Earn. Grow.  
+Think Locally. Build Globally.
 
-## What works
-- Responsive homepage, merchant showcase, pricing and navigation.
-- Marketplace search and category filtering; locally created product drafts.
-- Demo merchant workspace, pricing selection and dashboard tabs.
-- Configurable website and app template previews; save and reopen drafts.
-- Twelve affiliate link categories; example-domain URL generation and copy.
-- Simulated checkout with SpotPay, bank transfer, card and payment link choices.
-- Browser-local storage for demo data; reset in Dashboard > Settings.
-- Contact page with WhatsApp, email, Facebook and Instagram links supplied by the founder; Book a demo routes to contact. Email and WhatsApp messages are sent by the user outside SolvaHub. Social handle destinations are constructed from the supplied handles and have not been independently verified.
+## 1. Getting started
 
-## Boundaries
-This is a front-end proof of concept, not a production application. It does not connect to SpotPay, banks, a payment gateway, an AI model, authentication, a database, a deployment service or an email provider. It does not accept payments, deliver products, track real referrals, generate QR codes, schedule meetings or publish apps/websites. Revenue and commission figures are illustrative. No actual accounts or subscriptions are created. Do not enter sensitive personal or financial data. The browser local storage is not secure storage and may be cleared.
+1. Extract the complete ZIP archive into a folder on your computer.
+2. Open `index.html` in Chrome, Edge, Firefox or Safari.
+3. Use the navigation to explore the homepage, marketplace, website builder, app builder, affiliates, pricing and contact page.
+4. Select **Start Free** to enter the demonstration merchant workspace. No real registration or payment is required.
 
-The four-tier pricing and commission rates are planning assumptions: Starter EC$0 / 5%; Essential EC$15 / 4%; Professional EC$49 / 3%; Enterprise EC$149 / 1.5%. Payment processing, taxes and overages excluded. Pricing selection and product limits are for demonstration only.
+All website assets must stay in the same folder as `index.html`. No build tools, package installation, API keys or server are required for the basic demonstration. For a more consistent local testing origin, optionally run `python -m http.server 8000` from the extracted folder (requires Python 3), then open `http://localhost:8000`.
 
-## Production development path
-1. Confirm brand/domain and partner authorization, legal/regulatory requirements and merchant settlement model.
-2. Port the UI to a maintained web framework with typed APIs, PostgreSQL, real authentication and role-based authorization.
-3. Implement merchant onboarding, order lifecycle, immutable audit logs, access controls and reconciliation.
-4. Integrate a contracted payment partner in its sandbox with signed webhooks, idempotency, refunds and reconciliation; never store raw card details.
-5. Build server-side affiliate attribution, eligibility, fraud controls and approved payout workflows.
-6. Connect an AI provider through server-side credentials, usage quotas, content controls, sandboxed code generation and human review; add a secure deployment pipeline.
-7. Run accessibility, security, privacy and financial integration testing before any pilot or public launch.
+## 2. Package contents
 
-Design: royal blue, navy, white and gold, based on the supplied SolvaHub concept. The hero uses a lightweight gradient rather than a photographic harbor backdrop so the prototype works offline. All merchant listings are examples, not actual offers.
+| File | Purpose |
+| --- | --- |
+| `index.html` | Complete responsive website, CSS and JavaScript |
+| `solvahub-logo.webp` | Optimized crest used in the website header and footer |
+| `solvahub-logo.png` | Full-resolution reusable logo asset |
+| `favicon.ico` | Browser tab icon (ICO) |
+| `favicon-16.png`, `favicon-32.png` | PNG browser icons |
+| `apple-touch-icon.png` | Apple home-screen shortcut icon |
+| `icon-192.png`, `icon-512.png` | Reusable larger icon assets |
+| `README.md` | Setup, usage, maintenance and hosting guide |
+
+The optional promotional banner is not embedded in this release.
+
+## 3. Demonstration features
+
+- Marketplace search, categories and local product drafts.
+- Merchant dashboard with illustrative business metrics.
+- Configurable website and app template previews, with local draft saving.
+- Affiliate campaign and demo link generation.
+- Simulated SpotPay, local bank, card and payment-link checkout.
+- Four proposed subscription tiers in Eastern Caribbean dollars (XCD).
+- Contact page and demo-request links.
+
+| Plan | Monthly price | Platform sales fee |
+| --- | ---: | ---: |
+| Starter | EC$0 | 5% |
+| Essential | EC$15 | 4% |
+| Professional | EC$49 | 3% |
+| Enterprise | EC$149 | 1.5% |
+
+Pricing is proposed; payment processing fees would be separate. Plan selection is simulated.
+
+## 4. Contact information
+
+- WhatsApp: +1 (473) 458-4043 — https://wa.me/14734584043
+- Email: solvaton473@gmail.com
+- Facebook: https://www.facebook.com/solvaton473
+- Instagram: https://www.instagram.com/solvaton473/
+
+Contact links open external services or your email application. Internet access is required for those links. Social account ownership has not been independently verified.
+
+## 5. Editing and hosting
+
+Open `index.html` in a code editor such as VS Code. Styles, page markup and demonstration logic are contained in that file. Keep a backup before making changes. The pricing configuration is in the JavaScript `planData` array; other displayed plan limits may also need to be updated if pricing changes. Replace logo/icon files with matching filenames to revise branding.
+
+To publish a demonstration, upload all extracted files to a static web host, with `index.html` at the site root. Use HTTPS, retain the prototype notices and test navigation, contact links, images, favicon and mobile layouts on the actual domain. The hash-based routes are handled by the page itself. A cached browser favicon may require a refresh or clearing the site cache. The website is not currently deployed by this package. Larger icons are supplied as assets; this is not an installable PWA and no service worker or web manifest is included.
+
+## 6. Important limitations and production roadmap
+
+This is a front-end proof of concept, not a production commerce or financial service. No real account authentication, subscription billing, money transfer, affiliate payout, live AI generation or digital delivery occurs. Business statistics are examples. Drafts and demo transactions are stored in browser local storage where available, not a secure server; do not enter sensitive information. Local data may be lost when browser storage is cleared or the site origin changes. Use the workspace reset control to remove demo data.
+
+Before a real launch, implement secure authentication, server-side authorization, a production database, payment partner agreements and approved APIs, transaction reconciliation, real affiliate tracking, AI service integrations, security testing and applicable legal/regulatory review. SpotPay and bank integrations are planned, not confirmed. Never put private API keys or payment credentials in this static HTML file.
+
+## 7. Version notes
+
+v0.1.2 adds the SolvaHub crest, browser icons and reusable mobile icon assets while retaining the v0.1.1 contact page and interactive prototype. This bundle includes an expanded README and complete local website assets.
