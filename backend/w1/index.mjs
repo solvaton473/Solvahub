@@ -1,4 +1,5 @@
 import {createHash} from 'node:crypto';
+import {billingState,scoutAllowed,reserveCredit,markCredit} from './billing.mjs';
 // Disabled until explicitly configured and tested. No tools, purchases or writes to user content.
 const hash=x=>createHash('sha256').update(x).digest('hex');
 const MODEL='gpt-5.4-mini';
@@ -28,6 +29,10 @@ export default async ({req,res,error})=>{
   if(assistant==='scout'&&account.prefs?.solvahubMode==='merchant')return reply({error:'Switch to Buyer mode first'},403);
   // Basic secret detection is not a complete privacy filter. Pilot users must avoid sensitive information.
   if(/-----BEGIN [A-Z ]*PRIVATE KEY-----|sk-(?:proj-)?[A-Za-z0-9_-]{20,}|\b(?:\d[ -]?){13,19}\b/i.test(prompt))return reply({error:'Remove potential secrets or payment information'},400);
+  const entitlement=await billingState(appwrite,account.$id);
+  if(assistant==='scout'&&!scoutAllowed(entitlement.tier))return reply({error:'Scout requires active Platinum or Diamond membership'},403);
+  if(assistant==='solvaai'&&entitlement.credits<1)return reply({error:'AI credits required'},402);
+  if(assistant==='solvaai'&&(typeof b.requestId!=='string'||!/^[a-zA-Z0-9_-]{16,80}$/.test(b.requestId)))return reply({error:'Unique request ID required'},400);
   const day=new Date().toISOString().slice(0,10),subjectHash=hash(account.$id),path='/tablesdb/solvahub/tables/ai_usage_slots/rows';
   async function reserve(scope,subject,limit){
    for(let slot=0;slot<limit;slot++){
@@ -38,11 +43,16 @@ export default async ({req,res,error})=>{
   }
   // Atomic unique rows cap attempts across concurrent requests. Failed attempts consume a slot.
   if(!await reserve('account',subjectHash,dailyPerAccount)||!await reserve('global',hash('global'),dailyGlobal))return reply({error:'Daily AI pilot limit reached'},429);
+  let credit=null;
+  if(assistant==='solvaai'){credit=await reserveCredit(appwrite,account.$id,b.requestId,hash);if(credit.duplicate)return reply({error:'Request already reserved; check credit history'},409)}
+  try{
   const response=await fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{Authorization:'Bearer '+process.env.OPENAI_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({model:MODEL,instructions:rules[assistant],input:prompt,max_output_tokens:500,store:false}),redirect:'error',signal:AbortSignal.timeout(12000)});
-  if(!response.ok)return reply({error:'AI provider unavailable'},502);
+  if(!response.ok)throw Error('AI provider unavailable');
   const result=await response.json();
   const text=(result.output||[]).flatMap(x=>x.type==='message'?(x.content||[]):[]).filter(x=>x.type==='output_text').map(x=>x.text).join('\n').trim();
-  if(!text)return reply({error:'No completed text response'},502);
-  return reply({text,assistant,model:MODEL,usage:{inputTokens:result.usage?.input_tokens??null,outputTokens:result.usage?.output_tokens??null}});
+  if(!text)throw Error('No completed text response');
+  if(credit)await markCredit(appwrite,credit.id,'completed');
+  return reply({text,assistant,model:MODEL,usage:{inputTokens:result.usage?.input_tokens??null,outputTokens:result.usage?.output_tokens??null},creditsCharged:credit?1:0});
+  }catch(e){if(credit){try{await markCredit(appwrite,credit.id,'refund_pending')}catch{}}return reply({error:'AI response unavailable; any reserved credit requires reconciliation'},502)}
  }catch(e){error('W1 gateway operation failed');return reply({error:'AI request not completed'},e.status===401?401:e.status===403?403:503)}
 };
