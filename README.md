@@ -93,3 +93,7 @@ v0.1.3 makes the homepage laptop interactive, adds nine distinct views and prese
 ## 3D SolvaAI mascot
 
 The floating assistant now uses an original procedural 3D model (43 mesh components) in `solva-mascot-model.js`. `solva-mascot.js` provides WebGL rendering and a depth-buffered software fallback; `solva-mascot.css` styles the responsive launcher. The mascot gently floats and turns, supports reduced-motion settings, and retains the original click, drag, hide, minimize, restore and reset-position controls. No external renderer, CDN, or AI API is required. Keep these three files at the site root alongside `index.html` and the original SolvaAI files. The builder remains a local-template demonstration, not a connected language model.
+
+## Google sign-in (test release)
+
+Google OAuth is configured through the SolvaHub Appwrite project. Public project configuration lives in `auth-config.js`; provider credentials stay in Appwrite. Apple is deferred. The token callback verifies the browser's OAuth state, removes callback parameters, creates the Appwrite session, and verifies the account. Test sign-in, account display, refresh and sign-out using an authorized Google test account. Guest access remains available. Existing workspace data is shared local demo data, not private account storage. Never enter confidential information there. For production, evaluate a same-site Appwrite custom domain, strengthen frontend script security, and implement per-account storage permissions.
