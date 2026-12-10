@@ -13,12 +13,12 @@ const auth=()=>window.SolvaAuth;
 const node=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e};
 function button(text,handler){const b=node('button',text);b.type='button';b.className='btn outline small';b.onclick=handler;return b}
 async function open(table='merchants'){
- if(!auth()?.getDisplayName()){auth()?.open();return}
+ if(!auth()?.isMerchant()){auth()?.open();return}
  if(!schemas[table])return;
  const g=++generation,schema=schemas[table];
  window.modal('SolvaBusiness · '+schema.title,'<section id="commerce-root"></section>');
  const root=document.getElementById('commerce-root');
- const active=()=>generation===g&&root.isConnected&&!!auth()?.getDisplayName();
+ const active=()=>generation===g&&root.isConnected&&!!auth()?.isMerchant();
  const nav=node('div');nav.className='quick';for(const [key,value] of Object.entries(schemas))nav.append(button(value.title,()=>open(key)));
  root.append(nav,node('p','Cloud drafts only. Store publishing, payment processing, support delivery and live AI are not enabled.'));
  const status=node('p','Loading…');status.setAttribute('role','status');root.append(status);
@@ -55,5 +55,5 @@ async function open(table='merchants'){
  }catch{if(active())status.textContent='Unable to load. Check the account session and try again.'}
 }
 window.SolvaCommerce={open};
-window.addEventListener('solva:account-changed',e=>{if(!e.detail.signedIn){generation++;if(document.getElementById('commerce-root')){document.getElementById('commerce-root').replaceChildren();window.closeModal()}}});
+window.addEventListener('solva:account-changed',e=>{if(!e.detail.merchant){generation++;if(document.getElementById('commerce-root')){document.getElementById('commerce-root').replaceChildren();window.closeModal()}}});
 })();
