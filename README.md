@@ -123,3 +123,6 @@ Before deployment test Google login, reload, two simultaneous sessions, saving a
 
 ### v0.3.2 assistant experience
 Auren (formerly SolvaAI) is the merchant business assistant; Sera (formerly Scout) is the buyer shopping companion. Internal routes, storage keys and gateway IDs remain compatible. Sera supports pointer/touch drag, arrow-key movement, minimize/hide/restore/reset and saved device position. Paid access rules are unchanged. The AI gateway and real payments remain disabled.
+
+### Product photo preview
+Merchant photo limits per product: Starter 3, Essential 5, Professional 7, Enterprise 10. Select Product photos in SolvaBusiness > Products to prepare private device-only previews. See [product photo implementation notes](PRODUCT-PHOTOS.md) for the storage plan blocker and server-side launch gates.
