@@ -1,4 +1,4 @@
-# SolvaHub — Website Prototype v0.1.3
+# SolvaHub — Website Prototype v0.1.4
 
 **By Solvaton Enterprises**  
 Imagine. Build. Earn. Grow.  
@@ -9,7 +9,7 @@ Think Locally. Build Globally.
 1. Extract the complete ZIP archive into a folder on your computer.
 2. Open `index.html` in Chrome, Edge, Firefox or Safari.
 3. Use the navigation to explore the homepage, marketplace, website builder, app builder, affiliates, pricing and contact page.
-4. Click any of the nine tabs in the homepage laptop preview. Use arrow keys, Home or End to navigate the tabs by keyboard. Select **Open full workspace** to open the matching full dashboard section. Analytics offers 7-, 30- and 90-day illustrative data; Settings saves your local display name.
+4. Click any of the ten tabs in the homepage laptop preview. Use arrow keys, Home or End to navigate the tabs by keyboard. Select **Open full workspace** to open the matching full dashboard section. Analytics offers 7-, 30- and 90-day illustrative data; Settings saves your local display name.
 5. Select **Start Free** to enter the demonstration merchant workspace. No real registration or payment is required.
 
 All website assets must stay in the same folder as `index.html`. No build tools, package installation, API keys or server are required for the basic demonstration. For a more consistent local testing origin, optionally run `python -m http.server 8000` from the extracted folder (requires Python 3), then open `http://localhost:8000`.
@@ -18,6 +18,8 @@ All website assets must stay in the same folder as `index.html`. No build tools,
 
 | File | Purpose |
 | --- | --- |
+| `solvaai.js` | Studio and floating assistant interactions |
+| `solvaai.css` | Studio and floating assistant styling |
 | `index.html` | Complete responsive website, CSS and JavaScript |
 | `solvahub-logo.webp` | Optimized crest used in the website header and footer |
 | `solvahub-logo.png` | Full-resolution reusable logo asset |
@@ -60,7 +62,7 @@ Contact links open external services or your email application. Internet access 
 
 ## 5. Editing and hosting
 
-Open `index.html` in a code editor such as VS Code. Styles, page markup and demonstration logic are contained in that file. Keep a backup before making changes. The pricing configuration is in the JavaScript `planData` array; other displayed plan limits may also need to be updated if pricing changes. Replace logo/icon files with matching filenames to revise branding.
+Open `index.html` in a code editor such as VS Code. Core styles, page markup and demonstration logic are contained in that file. SolvaAI uses the separate solvaai.css and solvaai.js files. Keep a backup before making changes. The pricing configuration is in the JavaScript `planData` array; other displayed plan limits may also need to be updated if pricing changes. Replace logo/icon files with matching filenames to revise branding.
 
 To publish a demonstration, upload all extracted files to a static web host, with `index.html` at the site root. Use HTTPS, retain the prototype notices and test navigation, contact links, images, favicon and mobile layouts on the actual domain. The hash-based routes are handled by the page itself. A cached browser favicon may require a refresh or clearing the site cache. The website is not currently deployed by this package. Larger icons are supplied as assets; this is not an installable PWA and no service worker or web manifest is included.
 
@@ -76,3 +78,13 @@ v0.1.2 adds the SolvaHub crest, browser icons and reusable mobile icon assets wh
 
 
 v0.1.3 makes the homepage laptop interactive, adds nine distinct views and preserves the original logo, icons, pricing, contact information and prototype workflows. Local demo listings, drafts, campaigns, orders and settings are reflected in the preview. No live services were added.
+
+
+## 8. SolvaAI Studio and floating assistant (v0.1.4)
+
+- Click SolvaAI on any page to open the floating assistant. Drag the launcher or open panel header using a mouse or touch; focus either drag handle and use arrow keys to move it by keyboard. The panel stays within the viewport.
+- Minimize (−) returns to the floating launcher; Hide (×) removes the launcher and panel. Select Show assistant at the bottom right to restore it. Reset position in the open panel returns it to its default corner. Visibility and position are saved locally when storage is available.
+- Use the assistant's quick commands or type a request such as “Create a website called Island Studio.” Template generation opens AI Studio; save your current project before replacing it. The chat is session-only.
+- Studio includes seven configurable template types, desktop/mobile sandboxed previews, an editable HTML source view, HTML downloads, local saved projects and version restoration. Template revisions support theme changes, testimonials, FAQ, names, headlines and calls to action; revisions regenerate template HTML and can overwrite manual edits. Use version history to restore previous code.
+- Live AI is not connected. The assistant uses rules and templates, not a language model; it does not send prompts to any provider. A secure authenticated backend, model API credentials, usage quotas, moderation and billing controls are required for actual model integration. Do not store sensitive data or API keys in browser storage.
+- Deploy index.html, solvaai.js, solvaai.css and all included assets together at the GitHub Pages site root. Generated HTML files are separate local prototypes, not published websites or functional payment systems. Review all generated/edited code before deploying.
