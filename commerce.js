@@ -51,6 +51,7 @@ async function open(table='merchants'){
  if(table==='service_provider_drafts')label.append(node('p',r.trade+' · '+r.area+' · Publication consent: '+r.publicationConsent));
  label.append(node('p',r.priceMinor!==undefined?r.currency+' '+(r.priceMinor/100).toFixed(2):r.body||r.description||r.message||'Private record'));item.append(label);
  if(schema.fields.length){const controls=node('div');controls.className='quick';controls.append(button('Edit',()=>{editing=r.$id;for(const [key,input] of Object.entries(fields))input.value=key==='price'?(r.priceMinor/100).toFixed(2):r[key]??'';status.textContent='Editing private record';Object.values(fields)[0]?.focus()}));
+ if(table==='products')controls.append(button('Product photos',()=>window.SolvaProductPhotos?.open(r.$id)));
  if(!['merchants','storefronts'].includes(table))controls.append(button('Delete',async()=>{if(!confirm('Delete this private record?'))return;try{await auth().commerce(table,'delete',{id:r.$id});if(active())await open(table)}catch{if(active())status.textContent='Delete could not be confirmed.'}}));
  item.append(controls)}list.append(item)
  }
