@@ -37,7 +37,7 @@ async function render(){
 }
 function say(text,who='assistant',products=[]){const log=$('scout-log'),n=node('div',text);n.className='scout-msg '+who;for(const p of products){const a=node('a',p.name+' · '+price(p)+' · '+p.store.name);a.href=link(p.store);n.append(a)}log.append(n);while(log.children.length>28)log.firstElementChild.remove();log.scrollTop=log.scrollHeight}
 function setView(next){view=next;$('scout-panel').hidden=next!=='open';$('scout-launch').hidden=next!=='closed';$('scout-restore').hidden=next!=='hidden'||isMerchant();$('scout-launch').setAttribute('aria-expanded',String(next==='open'));if(next==='open')$('scout-input').focus()}
-function open(){if(isMerchant())return;setView('open')}
+function open(){if(isMerchant())return;if(!window.SolvaAuth?.canScout()){window.SolvaMembership?.open();return}setView('open')}
 function filters(text){
  const raw=normalized(text), budget=raw.match(/(?:under|below|less than|up to|max(?:imum)?|budget(?: of)?|within|at most)\s*(?:(ec\$|us\$|xcd|usd|\$)\s*)?(\d+(?:\.\d{1,2})?)(?:\s*(xcd|usd|ec dollars|us dollars))?/i);
  const currency=/(?:\busd\b|us\$|us dollars)/i.test(raw)?'USD':/(?:\bxcd\b|ec\$|ec dollars)/i.test(raw)?'XCD':budget?'XCD':null;
@@ -47,7 +47,7 @@ function filters(text){
  return {term,currency,cap};
 }
 async function respond(text){
- const {term,currency,cap}=filters(text);try{const d=await load(true);if(isMerchant())return;
+ const {term,currency,cap}=filters(text);try{const d=await load(true);if(!window.SolvaAuth?.canScout())return;
  if(/^(hi|hello|hey|thanks|thank you)[!. ]*$/i.test(text)){say('Hi! Tell me what you are looking for, or give me a budget such as “under EC$50”.');return}
  let found=d.products.filter(p=>(!currency||p.currency===currency)&&(cap===null||p.priceMinor<=cap)&&(!term||term.split(' ').every(t=>{const hay=normalized([p.name,p.description,p.store.name,p.kind].join(' '));return hay.includes(t)||(t.endsWith('s')&&hay.includes(t.slice(0,-1)))})));
  found.sort((a,b)=>a.currency.localeCompare(b.currency)||a.priceMinor-b.priceMinor);
@@ -60,12 +60,12 @@ async function respond(text){
 }
 $('scout-launch').onclick=open;$('scout-min').onclick=()=>setView('closed');$('scout-hide').onclick=()=>setView('hidden');$('scout-restore').onclick=open;
 for(const b of document.querySelectorAll('[data-open-scout]'))b.onclick=open;
-$('scout-form').onsubmit=e=>{e.preventDefault();const t=$('scout-input').value.trim();if(!t||isMerchant())return;$('scout-input').value='';say(t,'user');respond(t)};
-for(const b of document.querySelectorAll('[data-scout-query]'))b.onclick=()=>{if(!isMerchant()){say(b.dataset.scoutQuery,'user');respond(b.dataset.scoutQuery)}};
+$('scout-form').onsubmit=e=>{e.preventDefault();const t=$('scout-input').value.trim();if(!t||!window.SolvaAuth?.canScout())return;$('scout-input').value='';say(t,'user');respond(t)};
+for(const b of document.querySelectorAll('[data-scout-query]'))b.onclick=()=>{if(window.SolvaAuth?.canScout()){say(b.dataset.scoutQuery,'user');respond(b.dataset.scoutQuery)}};
 $('buyer-search-form').onsubmit=e=>{e.preventDefault();$('scout-search').value=$('buyer-search').value.trim();location.hash='marketplace';render()};
 for(const id of ['scout-search','scout-kind','scout-currency','scout-sort'])$(id).addEventListener(id==='scout-search'?'input':'change',render);
 $('scout-refresh').onclick=()=>{data=null;render()};
 function route(){if(location.hash.startsWith('#marketplace'))render()}
-function sync(){const m=isMerchant();$('scout-float').hidden=m;$('scout-restore').hidden=m||view!=='hidden';if(m){view='closed';$('scout-panel').hidden=true;$('scout-launch').hidden=false;$('scout-log').replaceChildren();say('Hi! I’m Scout. Tell me what you are looking for and your budget.')}else route()}
+function sync(){const m=isMerchant()||!window.SolvaAuth?.canScout();$('scout-float').hidden=m;$('scout-restore').hidden=m||view!=='hidden';if(m){view='closed';$('scout-panel').hidden=true;$('scout-launch').hidden=false;$('scout-log').replaceChildren();say('Hi! I’m Scout. Tell me what you are looking for and your budget.')}else route()}
 window.addEventListener('solva:account-changed',sync);window.addEventListener('hashchange',route);window.SolvaScout={open,render};sync();
 })();
