@@ -1,4 +1,4 @@
-# SolvaHub — v0.3.2 Auren & Sera Preview
+# SolvaHub — v0.4.0 Opportunity Connected (public preview)
 
 **By Solvaton Enterprises**  
 Imagine. Build. Earn. Grow.  
@@ -14,6 +14,9 @@ The current static preview includes Basic/Gold/Platinum/Diamond buyer membership
 A free, public service directory for Grenada, Carriacou and Petite Martinique. Navigate to #services, search published providers, filter by trade and parish, or contact a provider by telephone/email for a quote. The directory is intentionally empty until real listings are approved. Signed-in merchants can create, edit and delete their own private service listing drafts from Dashboard > Manage service listings or SolvaBusiness. Client-side role guards are UX controls, not production authorization; Appwrite row permissions isolate drafts, and public service rows are read-only for clients. 
 
 Publication is manual for this preview. An authorized administrator should verify the listing, explicit yes publicationConsent, contact consent, and required fields, then copy only the public fields to public_service_providers (use the draft ID for the public row). Never copy internal consent, account IDs, or private records. Changes/deletions to private drafts do not automatically update public rows; administrators must handle changes, consent withdrawal and unpublishing. Do not advertise credentials as independently verified. No automated approvals, messaging, bookings, reviews, or payments are enabled. No service providers have been seeded. Server-side role enforcement, publication/revocation workflow and live browser testing are required before commercial launch.
+
+### v0.4.0 brand refresh (public preview)
+New geometric connection symbol, wordmark, SVG favicon candidate, responsive visual tokens, buyer and merchant homepages, and matching catalog/sign-in/offline styling. See [brand guidelines](BRAND-GUIDELINES.md). No payment or live AI activation; owner approved deployment of this static preview to main. Legacy PNG install icons remain as compatibility fallbacks pending refreshed binary assets and browser verification. SolvaConnect, SolvaLearn and SolvaRewards remain proposed future features.
 
 ## 1. Getting started
 
@@ -120,3 +123,6 @@ Before deployment test Google login, reload, two simultaneous sessions, saving a
 
 ### v0.3.2 assistant experience
 Auren (formerly SolvaAI) is the merchant business assistant; Sera (formerly Scout) is the buyer shopping companion. Internal routes, storage keys and gateway IDs remain compatible. Sera supports pointer/touch drag, arrow-key movement, minimize/hide/restore/reset and saved device position. Paid access rules are unchanged. The AI gateway and real payments remain disabled.
+
+### Product photo preview
+Merchant photo limits per product: Starter 3, Essential 5, Professional 7, Enterprise 10. Select Product photos in SolvaBusiness > Products to prepare private device-only previews. See [product photo implementation notes](PRODUCT-PHOTOS.md) for the storage plan blocker and server-side launch gates.
