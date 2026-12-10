@@ -1,4 +1,4 @@
-# SolvaHub — v0.3.1 SolvaServices Preview
+# SolvaHub — v0.3.2 Auren & Sera Preview
 
 **By Solvaton Enterprises**  
 Imagine. Build. Earn. Grow.  
@@ -7,7 +7,7 @@ Think Locally. Build Globally.
 **We succeed by helping others succeed.** See [deployment guiding principle](GUIDING-PRINCIPLE.md).
 
 ### v0.3.0 release note
-The current static preview includes Basic/Gold/Platinum/Diamond buyer membership comparisons, a merchant AI credit wallet, demo checkout and 3D Scout. Basic discovery remains free. Scout requires active Platinum/Diamond; SolvaAI requires merchant credits. Actual upgrades, credit purchases, AI calls and payment processing are disabled. Test prices only: Gold EC$10, Platinum EC$25, Diamond EC$45 per month; 25/100/250 credits EC$5.10/17.90/38.51. Sign in with Google to switch account modes. Historical setup notes below describe earlier prototype behavior; see [W1](W1.md) for current limitations.
+The current static preview includes Basic/Gold/Platinum/Diamond buyer membership comparisons, a merchant AI credit wallet, demo checkout and 3D Sera. Basic discovery remains free. Sera requires active Platinum/Diamond; Auren requires merchant credits. Actual upgrades, credit purchases, AI calls and payment processing are disabled. Test prices only: Gold EC$10, Platinum EC$25, Diamond EC$45 per month; 25/100/250 credits EC$5.10/17.90/38.51. Sign in with Google to switch account modes. Historical setup notes below describe earlier prototype behavior; see [W1](W1.md) for current limitations.
 
 
 ### v0.3.1 SolvaServices preview
@@ -73,7 +73,7 @@ Contact links open external services or your email application. Internet access 
 
 ## 5. Editing and hosting
 
-Open `index.html` in a code editor such as VS Code. Core styles, page markup and demonstration logic are contained in that file. SolvaAI uses the separate solvaai.css and solvaai.js files. Keep a backup before making changes. The pricing configuration is in the JavaScript `planData` array; other displayed plan limits may also need to be updated if pricing changes. Replace logo/icon files with matching filenames to revise branding.
+Open `index.html` in a code editor such as VS Code. Core styles, page markup and demonstration logic are contained in that file. Auren uses the separate solvaai.css and solvaai.js files. Keep a backup before making changes. The pricing configuration is in the JavaScript `planData` array; other displayed plan limits may also need to be updated if pricing changes. Replace logo/icon files with matching filenames to revise branding.
 
 To publish a demonstration, upload all extracted files to a static web host, with `index.html` at the site root. Use HTTPS, retain the prototype notices and test navigation, contact links, images, favicon and mobile layouts on the actual domain. The hash-based routes are handled by the page itself. A cached browser favicon may require a refresh or clearing the site cache. The website is not currently deployed by this package. Larger icons are supplied as assets; this is not an installable PWA and no service worker or web manifest is included.
 
@@ -91,9 +91,9 @@ v0.1.2 adds the SolvaHub crest, browser icons and reusable mobile icon assets wh
 v0.1.3 makes the homepage laptop interactive, adds nine distinct views and preserves the original logo, icons, pricing, contact information and prototype workflows. Local demo listings, drafts, campaigns, orders and settings are reflected in the preview. No live services were added.
 
 
-## 8. SolvaAI Studio and floating assistant (v0.1.4)
+## 8. Auren Studio and floating assistant (v0.1.4)
 
-- Click SolvaAI on any page to open the floating assistant. Drag the launcher or open panel header using a mouse or touch; focus either drag handle and use arrow keys to move it by keyboard. The panel stays within the viewport.
+- Click Auren on any page to open the floating assistant. Drag the launcher or open panel header using a mouse or touch; focus either drag handle and use arrow keys to move it by keyboard. The panel stays within the viewport.
 - Minimize (−) returns to the floating launcher; Hide (×) removes the launcher and panel. Select Show assistant at the bottom right to restore it. Reset position in the open panel returns it to its default corner. Visibility and position are saved locally when storage is available.
 - Use the assistant's quick commands or type a request such as “Create a website called Island Studio.” Template generation opens AI Studio; save your current project before replacing it. The chat is session-only.
 - Studio includes seven configurable template types, desktop/mobile sandboxed previews, an editable HTML source view, HTML downloads, local saved projects and version restoration. Template revisions support theme changes, testimonials, FAQ, names, headlines and calls to action; revisions regenerate template HTML and can overwrite manual edits. Use version history to restore previous code.
@@ -101,9 +101,9 @@ v0.1.3 makes the homepage laptop interactive, adds nine distinct views and prese
 - Deploy index.html, solvaai.js, solvaai.css and all included assets together at the GitHub Pages site root. Generated HTML files are separate local prototypes, not published websites or functional payment systems. Review all generated/edited code before deploying.
 
 
-## 3D SolvaAI mascot
+## 3D Auren mascot
 
-The floating assistant now uses an original procedural 3D model (43 mesh components) in `solva-mascot-model.js`. `solva-mascot.js` provides WebGL rendering and a depth-buffered software fallback; `solva-mascot.css` styles the responsive launcher. The mascot gently floats and turns, supports reduced-motion settings, and retains the original click, drag, hide, minimize, restore and reset-position controls. No external renderer, CDN, or AI API is required. Keep these three files at the site root alongside `index.html` and the original SolvaAI files. The builder remains a local-template demonstration, not a connected language model.
+The floating assistant now uses an original procedural 3D model (43 mesh components) in `solva-mascot-model.js`. `solva-mascot.js` provides WebGL rendering and a depth-buffered software fallback; `solva-mascot.css` styles the responsive launcher. The mascot gently floats and turns, supports reduced-motion settings, and retains the original click, drag, hide, minimize, restore and reset-position controls. No external renderer, CDN, or AI API is required. Keep these three files at the site root alongside `index.html` and the original Auren files. The builder remains a local-template demonstration, not a connected language model.
 
 ## Google sign-in (test release)
 
@@ -117,3 +117,6 @@ Appwrite database `solvahub` contains `profiles` and `workspace_drafts`. Both ta
 The account dialog saves profile details and uploads JPG/JPEG/PNG/WebP images up to 2 MiB to the private `profile-images` bucket. The avatarUrl field stores a file ID rather than a public URL. Images are fetched using a short-lived Appwrite JWT and displayed as revocable object URLs. Previous uploads are retained until safe cleanup is implemented. The private workspace supports text drafts of products, websites, apps and workspace settings. Existing demo builder, marketplace, settings and checkout data remain local and shared on the browser; private drafts are not automatically published or imported.
 
 Before deployment test Google login, reload, two simultaneous sessions, saving and reopening profile details, image upload and retrieval, image replacement, logout, cross-account access denial, draft CRUD, multiple tabs, unavailable backend, and mobile layouts. Verify demo functionality remains intact. Test limits and browser cookie/fallback-session behavior. A backend must enforce ownership and quotas for production. No live commerce, payments or AI are enabled by this change.
+
+### v0.3.2 assistant experience
+Auren (formerly SolvaAI) is the merchant business assistant; Sera (formerly Scout) is the buyer shopping companion. Internal routes, storage keys and gateway IDs remain compatible. Sera supports pointer/touch drag, arrow-key movement, minimize/hide/restore/reset and saved device position. Paid access rules are unchanged. The AI gateway and real payments remain disabled.

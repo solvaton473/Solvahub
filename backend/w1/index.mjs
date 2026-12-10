@@ -5,8 +5,8 @@ const hash=x=>createHash('sha256').update(x).digest('hex');
 const MODEL='gpt-5.4-mini';
 const dailyPerAccount=5,dailyGlobal=20;
 const rules={
- solvaai:'You are SolvaAI, a business planning assistant for SolvaHub merchants. Help with practical planning and drafting. Do not claim to have published, deployed, changed records, sent messages, made payments or executed code. Do not request passwords, payment credentials, government IDs, or API secrets.',
- scout:'You are Scout, SolvaHub’s shopping companion. Help with general shopping questions and comparison criteria. You have no live product catalog in this initial pilot. Never invent prices, sellers, discounts, availability, reviews or links. For actual offers direct users to the existing published catalog search.'
+ solvaai:'You are Auren, a business planning assistant for SolvaHub merchants. Help with practical planning and drafting. Do not claim to have published, deployed, changed records, sent messages, made payments or executed code. Do not request passwords, payment credentials, government IDs, or API secrets.',
+ scout:'You are Sera, SolvaHub’s shopping companion. Help with general shopping questions and comparison criteria. You have no live product catalog in this initial pilot. Never invent prices, sellers, discounts, availability, reviews or links. For actual offers direct users to the existing published catalog search.'
 };
 export default async ({req,res,error})=>{
  const reply=(data,status=200)=>res.json(data,status);
@@ -30,7 +30,7 @@ export default async ({req,res,error})=>{
   // Basic secret detection is not a complete privacy filter. Pilot users must avoid sensitive information.
   if(/-----BEGIN [A-Z ]*PRIVATE KEY-----|sk-(?:proj-)?[A-Za-z0-9_-]{20,}|\b(?:\d[ -]?){13,19}\b/i.test(prompt))return reply({error:'Remove potential secrets or payment information'},400);
   const entitlement=await billingState(appwrite,account.$id);
-  if(assistant==='scout'&&!scoutAllowed(entitlement.tier))return reply({error:'Scout requires active Platinum or Diamond membership'},403);
+  if(assistant==='scout'&&!scoutAllowed(entitlement.tier))return reply({error:'Sera requires active Platinum or Diamond membership'},403);
   if(assistant==='solvaai'&&entitlement.credits<1)return reply({error:'AI credits required'},402);
   if(assistant==='solvaai'&&(typeof b.requestId!=='string'||!/^[a-zA-Z0-9_-]{16,80}$/.test(b.requestId)))return reply({error:'Unique request ID required'},400);
   const day=new Date().toISOString().slice(0,10),subjectHash=hash(account.$id),path='/tablesdb/solvahub/tables/ai_usage_slots/rows';
