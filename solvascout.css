@@ -20,3 +20,14 @@ html:not([data-solva-mode="merchant"]) [data-merchant-only]{display:none!importa
 #sera-reset-position{background:#edf7f4;border:1px solid #b9d9d1;border-radius:7px;color:#124b46;padding:5px 8px;font-size:11px;white-space:nowrap;cursor:pointer}
 .scout-float button:focus-visible,#sera-drag:focus-visible,.scout-restore:focus-visible{outline:3px solid #f1ca76;outline-offset:2px}
 @media(max-height:420px){.scout-head{padding:5px 10px}.scout-quick,.scout-form,.scout-note{padding:4px 8px}.scout-log{padding:6px}}
+
+/* Buyer-only mascot-first floating launcher; original mesh renderer stays intact. */
+html[data-solva-mode="merchant"] #scout-float,html[data-solva-mode="merchant"] #scout-restore{display:none!important}
+#scout-launch.scout-launch{position:relative;flex-direction:column;gap:0;background:transparent;border:0;box-shadow:none;border-radius:18px;padding:3px 5px 4px;max-width:138px;text-align:center;overflow:visible;cursor:grab}
+#scout-launch .scout-mascot{width:116px;height:116px;filter:drop-shadow(0 4px 4px #071e4350)}
+#scout-launch>span:nth-child(2){background:linear-gradient(135deg,#103f3b,#126959);border:1px solid #d5b55f;border-radius:18px;padding:7px 12px;box-shadow:0 5px 15px #071e4333;line-height:1.15;color:white;min-width:104px;white-space:normal}
+#scout-launch b{font-size:13px}#scout-launch small{font-size:10px;margin-top:3px}#scout-launch .sera-grip{display:none}
+#sera-hide-small{top:4px;right:4px;background:#124b46;border:1px solid #d5b55f;width:25px;height:25px;z-index:2;font-size:17px;box-shadow:0 2px 8px #071e4333}
+#scout-launch:hover>span:nth-child(2){border-color:#f9dc8a;box-shadow:0 5px 18px #071e4350}
+@media(max-width:540px){#scout-launch.scout-launch{max-width:112px}#scout-launch .scout-mascot{width:92px;height:92px}#scout-launch>span:nth-child(2){min-width:96px;padding:6px 8px}#scout-launch small{font-size:9px}}
+@media(prefers-reduced-motion:reduce){#scout-launch *{transition:none!important;animation:none!important}}

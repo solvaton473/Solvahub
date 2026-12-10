@@ -11,3 +11,6 @@
 #solva-launch:hover>span:nth-child(2){border-color:#f9dc8a;box-shadow:0 5px 18px #071e4350}
 @media(max-width:540px){#solva-launch.solva-launch{max-width:112px}#solva-launch .solva-orb{width:92px;height:92px}#solva-launch>span:nth-child(2){min-width:96px;padding:6px 8px}#solva-launch small{font-size:9px}}
 @media(prefers-reduced-motion:reduce){#solva-launch *{transition:none!important;animation:none!important}}
+
+/* Keep the fallback symbol visible if WebGL is lost. */
+.solva-mascot-canvas[hidden]{display:none!important}
