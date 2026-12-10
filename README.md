@@ -1,4 +1,4 @@
-# SolvaHub — Website Prototype v0.1.2
+# SolvaHub — Website Prototype v0.1.3
 
 **By Solvaton Enterprises**  
 Imagine. Build. Earn. Grow.  
@@ -9,7 +9,8 @@ Think Locally. Build Globally.
 1. Extract the complete ZIP archive into a folder on your computer.
 2. Open `index.html` in Chrome, Edge, Firefox or Safari.
 3. Use the navigation to explore the homepage, marketplace, website builder, app builder, affiliates, pricing and contact page.
-4. Select **Start Free** to enter the demonstration merchant workspace. No real registration or payment is required.
+4. Click any of the nine tabs in the homepage laptop preview. Use arrow keys, Home or End to navigate the tabs by keyboard. Select **Open full workspace** to open the matching full dashboard section. Analytics offers 7-, 30- and 90-day illustrative data; Settings saves your local display name.
+5. Select **Start Free** to enter the demonstration merchant workspace. No real registration or payment is required.
 
 All website assets must stay in the same folder as `index.html`. No build tools, package installation, API keys or server are required for the basic demonstration. For a more consistent local testing origin, optionally run `python -m http.server 8000` from the extracted folder (requires Python 3), then open `http://localhost:8000`.
 
@@ -31,7 +32,8 @@ The optional promotional banner is not embedded in this release.
 ## 3. Demonstration features
 
 - Marketplace search, categories and local product drafts.
-- Merchant dashboard with illustrative business metrics.
+- Interactive homepage laptop with nine distinct tabs, keyboard navigation, responsive mobile layout, sample analytics period filters, local settings and links into the full workspace.
+- Merchant dashboard with illustrative business metrics and separate storefront and analytics views.
 - Configurable website and app template previews, with local draft saving.
 - Affiliate campaign and demo link generation.
 - Simulated SpotPay, local bank, card and payment-link checkout.
@@ -71,3 +73,6 @@ Before a real launch, implement secure authentication, server-side authorization
 ## 7. Version notes
 
 v0.1.2 adds the SolvaHub crest, browser icons and reusable mobile icon assets while retaining the v0.1.1 contact page and interactive prototype. This bundle includes an expanded README and complete local website assets.
+
+
+v0.1.3 makes the homepage laptop interactive, adds nine distinct views and preserves the original logo, icons, pricing, contact information and prototype workflows. Local demo listings, drafts, campaigns, orders and settings are reflected in the preview. No live services were added.
