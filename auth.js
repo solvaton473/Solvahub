@@ -177,7 +177,17 @@ async function commerce(table,operation,input={}){
  }
  throw Error('Unsupported operation')
 }
-window.SolvaAuth={open,refresh,getDisplayName:()=>user?displayName():null,isMerchant,isChecked:()=>checked,getMode:mode,getEntitlement,canScout,canSolvaAI,workspace,commerce};
+async function productPhotoContext(productId){
+ if(!isMerchant()||!checked||!user?.$id||!safeFileId(productId))throw Error('Merchant sign-in required');
+ const id=user.$id,service=db();
+ const product=await service.getRow({databaseId:'solvahub',tableId:'products',rowId:productId});
+ if(!owned(product,id)||user?.$id!==id||!isMerchant())throw Error('Access denied');
+ let plan='starter';
+ try{const row=await service.getRow({databaseId:'solvahub',tableId:'merchant_plans',rowId:id});if(row.status==='active'&&['essential','professional','enterprise'].includes(row.tier)&&Date.parse(row.validUntil)>Date.now())plan=row.tier}catch{}
+ if(user?.$id!==id||!isMerchant())throw Error('Account changed');
+ return {accountId:id,productId,plan,limit:{starter:3,essential:5,professional:7,enterprise:10}[plan]};
+}
+window.SolvaAuth={open,refresh,productPhotoContext,getDisplayName:()=>user?displayName():null,isMerchant,isChecked:()=>checked,getMode:mode,getEntitlement,canScout,canSolvaAI,workspace,commerce};
 const params=new URL(location.href);
 if(params.searchParams.get('auth')==='success'){const modeError=params.searchParams.has('modeError');params.searchParams.delete('modeError');params.searchParams.delete('auth');history.replaceState(null,'',params.pathname+params.search+params.hash);refresh().then(()=>{open();if(user){message(modeError?'Signed in. Your mode preference could not be saved; choose a mode in your account.':'Signed in successfully.')}else{message('Sign-in could not be verified. Please try again.')}})}else refresh();
 })();
