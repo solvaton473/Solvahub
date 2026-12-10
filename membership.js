@@ -1,0 +1,13 @@
+(function(){
+'use strict';
+const auth=()=>window.SolvaAuth;
+const tiers=[['basic','Basic','Free',['Browse published products and stores','Search and filter products','Compare listed prices manually']],['gold','Gold','Paid · Price pending',['Everything in Basic','Planned: saved products and favourite stores','Planned: deal alerts and member offers']],['platinum','Platinum','Paid · Price pending',['Everything in Gold','Scout shopping assistant entitlement','Planned: personalized recommendations and comparisons']],['diamond','Diamond','Paid · Price pending',['Everything in Platinum','Planned: higher Scout allowance','Planned: priority support and early access']]];
+function open(){
+ const e=auth()?.getEntitlement()||{tier:'basic',credits:0},merchant=auth()?.isMerchant(),signed=!!auth()?.getDisplayName();
+ if(merchant){window.modal('SolvaAI credit wallet',`<div class="panel"><div class="eyebrow">AI credit balance</div><h2>${e.credits} credits</h2><p>Live AI requires purchased credits. The pilot reserves one credit per bounded response, subject to reconciliation for failed requests.</p></div><p>Proposed packs: 25, 100 and 250 credits. Pricing and purchase availability will be confirmed before launch.</p><button class="btn primary" disabled>Purchase credits — coming soon</button><p class="fine">No payment is collected. Credits are separate from buyer membership and merchant plans.</p>`);return}
+ window.modal('Buyer memberships',`<p>${signed?'Current tier: '+e.tier[0].toUpperCase()+e.tier.slice(1):'Sign in to manage your membership. Basic browsing is free.'}</p><div class="membership-grid">${tiers.map(([id,name,price,benefits])=>`<article class="membership-card membership-${id}"><h3>${name}</h3><strong>${price}</strong><ul>${benefits.map(x=>'<li>'+x+'</li>').join('')}</ul><button type="button" class="btn outline" disabled>${e.tier===id?'Current tier':id==='basic'?'Free tier':'Upgrade — coming soon'}</button></article>`).join('')}</div><p class="fine">Membership purchases and planned benefits are not live. Platinum and Diamond unlock Scout only when the server confirms an active paid entitlement.</p>`);
+}
+window.SolvaMembership={open};
+function sync(){const e=auth()?.getEntitlement()||{tier:'basic',credits:0},m=auth()?.isMerchant();const label=document.getElementById('membership-label');if(label)label.textContent=m?'AI credits: '+e.credits:'Membership: '+e.tier[0].toUpperCase()+e.tier.slice(1)}
+window.addEventListener('solva:account-changed',sync);sync();
+})();
