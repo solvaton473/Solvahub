@@ -66,6 +66,6 @@ $('buyer-search-form').onsubmit=e=>{e.preventDefault();$('scout-search').value=$
 for(const id of ['scout-search','scout-kind','scout-currency','scout-sort'])$(id).addEventListener(id==='scout-search'?'input':'change',render);
 $('scout-refresh').onclick=()=>{data=null;render()};
 function route(){if(location.hash.startsWith('#marketplace'))render()}
-function sync(){const m=isMerchant()||!window.SolvaAuth?.canScout();$('scout-float').hidden=m;$('scout-restore').hidden=m||view!=='hidden';if(m){view='closed';$('scout-panel').hidden=true;$('scout-launch').hidden=false;$('scout-log').replaceChildren();say('Hi! I’m Scout. Tell me what you are looking for and your budget.')}else route()}
+function sync(){const m=isMerchant()||!window.SolvaAuth?.canScout();$('scout-float').hidden=m;$('scout-restore').hidden=m||view!=='hidden';if(m){view='closed';$('scout-panel').hidden=true;$('scout-launch').hidden=false;$('scout-log').replaceChildren();say('Hi! I’m Scout. Tell me what you are looking for and your budget.')}route()}
 window.addEventListener('solva:account-changed',sync);window.addEventListener('hashchange',route);window.SolvaScout={open,render};sync();
 })();
