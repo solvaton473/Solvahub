@@ -6,7 +6,7 @@ const schemas={
  storefronts:{title:'Storefronts',fields:[['merchantId','Business','parent','merchants'],['name','Store name','text',150],['slug','URL slug (draft)','text',80],['description','Description','textarea',4000,true],['theme','Theme','select',['navy','gold','light']]]},
  products:{title:'Products',fields:[['storefrontId','Storefront','parent','storefronts'],['name','Product name','text',150],['description','Description','textarea',4000,true],['kind','Product type','select',['digital','service','physical','membership']],['currency','Currency','select',['XCD','USD']],['price','Price','text',10]]},
  support_tickets:{title:'Support and inquiries',fields:[['subject','Subject','text',150],['message','Message','textarea',4000],['category','Category','select',['support','product','account','report']]]},
- conversations:{title:'SolvaAI conversation titles',fields:[['title','Title','text',150]]},
+ conversations:{title:'Auren conversation titles',fields:[['title','Title','text',150]]},
  notifications:{title:'Notifications',fields:[]}
 };
 let generation=0;
