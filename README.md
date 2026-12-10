@@ -97,3 +97,12 @@ The floating assistant now uses an original procedural 3D model (43 mesh compone
 ## Google sign-in (test release)
 
 Google OAuth is configured through the SolvaHub Appwrite project. Public project configuration lives in `auth-config.js`; provider credentials stay in Appwrite. Apple is deferred. The token callback verifies the browser's OAuth state, removes callback parameters, creates the Appwrite session, and verifies the account. Test sign-in, account display, refresh and sign-out using an authorized Google test account. Guest access remains available. Existing workspace data is shared local demo data, not private account storage. Never enter confidential information there. For production, evaluate a same-site Appwrite custom domain, strengthen frontend script security, and implement per-account storage permissions.
+
+
+## Phase 2 development branch
+
+The Appwrite TablesDB database `solvahub` contains the `profiles` table with displayName, avatarUrl, businessName, bio, country and onboardingComplete. Row security is enabled; only create is granted to authenticated users at table level. The browser uses the existing Appwrite session and creates profile rows with individual owner permissions. No API keys belong in this repository.
+
+The account dialog supports saving display name, business name, country, biography and onboarding status. The dashboard greeting reads the cloud profile. The private `profile-images` bucket allows JPG/JPEG/PNG/WebP up to 2 MiB, with file security, encryption, antivirus and metadata stripping. Image upload UI is not yet connected. All other demo workspace data remains local and is not suitable for confidential information.
+
+Before deployment: test Google login, reload, saving and reopening a profile, logout, cross-account access denial, multiple tabs and duplicate-profile handling, unavailable backend, and mobile layouts. Verify that existing demo functions still work. Profile rows currently use randomly generated IDs and client-side discovery; concurrent first sign-ins can create duplicates and uniqueness should be enforced server-side before production. Do not merge this development branch until tests pass.
