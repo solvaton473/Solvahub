@@ -133,14 +133,14 @@ async function workspace(operation,input={}){
  if(user?.$id!==id)throw Error('Account changed');return result;
 }
 const serviceTrades=["Plumbing","Electrical","Carpentry","Masonry and construction","Painting","AC and refrigeration","Appliance repair","Cleaning","Landscaping","Mechanics and automotive","IT and networking","Other"],serviceAreas=["St. George","St. David","St. Andrew","St. Patrick","St. Mark","St. John","Carriacou","Petite Martinique","Islandwide"];
-const commerceTables=['service_provider_drafts','public_service_providers','merchants','storefronts','products','support_tickets','conversations','notifications','messages','public_storefronts','public_products'];
+const commerceTables=['invoice_drafts','service_provider_drafts','public_service_providers','merchants','storefronts','products','support_tickets','conversations','notifications','messages','public_storefronts','public_products'];
 async function commerce(table,operation,input={}){
  if(!commerceTables.includes(table))throw Error('Invalid table');
  const publicTable=table.startsWith('public_'),id=user?.$id;
- if(!publicTable&&(!id||!checked||busy))throw Error('Sign in first');if(['merchants','storefronts','products','service_provider_drafts'].includes(table)&&!isMerchant())throw Error('Switch to Merchant mode first');
+ if(!publicTable&&(!id||!checked||busy))throw Error('Sign in first');if(['merchants','storefronts','products','service_provider_drafts','invoice_drafts'].includes(table)&&!isMerchant())throw Error('Switch to Merchant mode first');
  const location={databaseId:'solvahub',tableId:table};
  const service=publicTable?new Appwrite.TablesDB((await account(),client)):db();
- const assertAccount=()=>{if(!publicTable&&(user?.$id!==id||!checked||(table==='service_provider_drafts'&&!isMerchant())))throw Error('Account changed')};
+ const assertAccount=()=>{if(!publicTable&&(user?.$id!==id||!checked||(['service_provider_drafts','invoice_drafts'].includes(table)&&!isMerchant())))throw Error('Account changed')};
  assertAccount();
  if(operation==='list'){
   const rows=[];let cursor;
@@ -163,6 +163,13 @@ async function commerce(table,operation,input={}){
    if(phone&&(!/^\+?[\d ()-]+$/.test(phone)||phone.replace(/\D/g,'').length<7||phone.replace(/\D/g,'').length>15))throw Error('Enter a valid business telephone');
    if(!email&&!phone)throw Error('Provide at least one public business contact');
    data={businessName:clean(d.businessName,150),trade:pick(d.trade,serviceTrades),area:pick(d.area,serviceAreas),description:clean(d.description,2000),contactEmail:email,phone,pricingNote:clean(d.pricingNote,150,false),publicationConsent:pick(d.publicationConsent,['no','yes'])};
+  }
+  if(table==='invoice_drafts'){
+   const merchantId=await parent('merchants',d.merchantId),merchant=await service.getRow({databaseId:'solvahub',tableId:'merchants',rowId:merchantId});
+   if(!owned(merchant,id))throw Error('Access denied');assertAccount();
+   const math=window.SolvaInvoiceMath,issueDate=math.date(d.issueDate),dueDate=math.date(d.dueDate);if(dueDate<issueDate)throw Error('Due date must not be before issue date');
+   const totals=math.calculate(d.lines,d.discountMinor,d.taxMinor);
+   data={merchantId,issuerName:clean(merchant.businessName,150),customerName:clean(d.customerName,150),currency:pick(d.currency,['XCD','USD']),issueDate,dueDate,linesJson:JSON.stringify(totals.lines),discountMinor:totals.discountMinor,taxMinor:totals.taxMinor,totalMinor:totals.totalMinor,note:clean(d.note,500,false)};
   }
   if(table==='support_tickets')data={subject:clean(d.subject,150),message:clean(d.message,4000),category:pick(d.category,['support','product','account','report'])};
   if(table==='conversations')data={title:clean(d.title,150)};
