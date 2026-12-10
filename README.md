@@ -7,7 +7,7 @@ Think Locally. Build Globally.
 **We succeed by helping others succeed.** See [deployment guiding principle](GUIDING-PRINCIPLE.md).
 
 ### v0.3.0 release note
-The current static preview includes Basic/Gold/Platinum/Diamond buyer membership comparisons, a merchant AI credit wallet, demo checkout and 3D Sera. Basic discovery remains free. Sera requires active Platinum/Diamond; Auren requires merchant credits. Actual upgrades, credit purchases, AI calls and payment processing are disabled. Test prices only: Gold EC$10, Platinum EC$25, Diamond EC$45 per month; 25/100/250 credits EC$5.10/17.90/38.51. Sign in with Google to switch account modes. Historical setup notes below describe earlier prototype behavior; see [W1](W1.md) for current limitations.
+The current static preview includes Basic/Gold/Platinum/Diamond buyer membership comparisons, a merchant AI credit wallet, demo checkout and 3D Sera. Basic discovery remains free. Future live Sera requires active Platinum/Diamond; future live Auren requires merchant credits. The public local demos of both assistants are now free for all visitors. Actual upgrades, credit purchases, AI calls and payment processing are disabled. Test prices only: Gold EC$10, Platinum EC$25, Diamond EC$45 per month; 25/100/250 credits EC$5.10/17.90/38.51. Sign in with Google to switch account modes. Historical setup notes below describe earlier prototype behavior; see [W1](W1.md) for current limitations.
 
 
 ### v0.3.1 SolvaServices preview
@@ -126,3 +126,6 @@ Auren (formerly SolvaAI) is the merchant business assistant; Sera (formerly Scou
 
 ### Product photo preview
 Merchant photo limits per product: Starter 3, Essential 5, Professional 7, Enterprise 10. Select Product photos in SolvaBusiness > Products to prepare private device-only previews. See [product photo implementation notes](PRODUCT-PHOTOS.md) for the storage plan blocker and server-side launch gates.
+
+### v0.4.0 free assistant demo update
+Both floating assistants are available to signed-out visitors, buyers and merchants without buying credits or memberships. Auren opens the local template studio; Sera searches only published catalog data and links to SolvaServices. Both retain move, minimize, hide and restore controls. Opening one minimizes the other; Auren defaults left, Sera right. No live AI requests, payments, paid entitlements, or credit debits are enabled. Local project drafts are browser-only and not private account storage. Browser interaction testing remains required.
