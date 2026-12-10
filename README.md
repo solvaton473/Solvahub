@@ -1,4 +1,4 @@
-# SolvaHub — v0.4.0 Opportunity Connected (development preview)
+# SolvaHub — v0.4.0 Opportunity Connected (public preview)
 
 **By Solvaton Enterprises**  
 Imagine. Build. Earn. Grow.  
@@ -15,8 +15,8 @@ A free, public service directory for Grenada, Carriacou and Petite Martinique. N
 
 Publication is manual for this preview. An authorized administrator should verify the listing, explicit yes publicationConsent, contact consent, and required fields, then copy only the public fields to public_service_providers (use the draft ID for the public row). Never copy internal consent, account IDs, or private records. Changes/deletions to private drafts do not automatically update public rows; administrators must handle changes, consent withdrawal and unpublishing. Do not advertise credentials as independently verified. No automated approvals, messaging, bookings, reviews, or payments are enabled. No service providers have been seeded. Server-side role enforcement, publication/revocation workflow and live browser testing are required before commercial launch.
 
-### v0.4.0 brand refresh (development)
-New geometric connection symbol, wordmark, SVG favicon candidate, responsive visual tokens, buyer and merchant homepages, and matching catalog/sign-in/offline styling. See [brand guidelines](BRAND-GUIDELINES.md). No payment, AI or authorization changes; current main remains untouched until review. Legacy PNG install icons remain as compatibility fallbacks pending refreshed binary assets and browser verification. SolvaConnect, SolvaLearn and SolvaRewards remain proposed future features.
+### v0.4.0 brand refresh (public preview)
+New geometric connection symbol, wordmark, SVG favicon candidate, responsive visual tokens, buyer and merchant homepages, and matching catalog/sign-in/offline styling. See [brand guidelines](BRAND-GUIDELINES.md). No payment or live AI activation; owner approved deployment of this static preview to main. Legacy PNG install icons remain as compatibility fallbacks pending refreshed binary assets and browser verification. SolvaConnect, SolvaLearn and SolvaRewards remain proposed future features.
 
 ## 1. Getting started
 
