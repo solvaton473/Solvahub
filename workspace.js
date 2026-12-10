@@ -22,11 +22,11 @@ async function load(){
  const g=++generation;status('Loading private drafts…');try{const result=await auth().workspace('list');if(g!==generation)return;rows=result;render();status('Private drafts loaded.')}catch{if(g===generation){rows=[];render();status('Could not load cloud drafts. Sign in and retry.')}}
 }
 function open(){
- if(!auth()?.getDisplayName()){auth()?.open();return}
+ if(!auth()?.isMerchant()){auth()?.open();return}
  window.modal('My private workspace',`<section><p>Saved to your account in Appwrite. These drafts are not published and do not create real orders or payments.</p><p id="cloud-workspace-status" role="status" aria-live="polite"></p><form id="cloud-workspace-form"><div class="formgroup"><label for="cloud-kind">Draft type</label><select id="cloud-kind" name="kind"><option value="product">Product</option><option value="website">Website</option><option value="app">App</option><option value="settings">Workspace settings</option></select></div><div class="formgroup"><label for="cloud-title">Title</label><input id="cloud-title" name="title" required maxlength="150"></div><div class="formgroup"><label for="cloud-content">Details / notes</label><textarea id="cloud-content" name="content" rows="5" maxlength="12000"></textarea></div><button type="submit" class="btn primary">Save private draft</button><button id="cloud-reset" type="button" class="btn outline">New draft</button></form><div id="cloud-workspace-list"></div></section>`);
  clear();const form=el('cloud-workspace-form');el('cloud-reset').onclick=()=>{editing=null;form.reset();status('New draft')};
  form.onsubmit=async e=>{e.preventDefault();const g=generation,submit=form.querySelector('[type=submit]');submit.disabled=true;const data=Object.fromEntries(new FormData(form));if(editing)data.id=editing;try{await auth().workspace(editing?'update':'create',data);if(g===generation&&form.isConnected){editing=null;form.reset();await load();status('Private draft saved.')}}catch{if(g===generation)status('Save could not be confirmed. Reload before retrying.')}finally{submit.disabled=false}};
  load();
 }
-window.SolvaWorkspace={open};window.addEventListener('solva:account-changed',e=>{if(!e.detail.signedIn){if(el('cloud-workspace-form')){clear();window.closeModal()}}});
+window.SolvaWorkspace={open};window.addEventListener('solva:account-changed',e=>{if(!e.detail.merchant){if(el('cloud-workspace-form')){clear();window.closeModal()}}});
 })();
