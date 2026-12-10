@@ -1,0 +1,13 @@
+/* Mascot-first floating launcher. All original hide, move and restore controls remain. */
+#solva-launch.solva-launch{position:relative;flex-direction:column;gap:0;background:transparent;border:0;box-shadow:none;border-radius:18px;padding:3px 5px 4px;max-width:138px;text-align:center;overflow:visible;cursor:grab}
+#solva-launch .solva-orb{position:relative;display:grid;place-items:center;width:116px;height:116px;background:transparent;color:#f0c75e;font-size:40px;border-radius:16px;filter:drop-shadow(0 4px 4px #071e4350)}
+.solva-orb.mascot-ready{background:transparent;color:transparent!important;overflow:hidden}
+.solva-mascot-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block}
+#solva-launch>span:nth-child(2){background:linear-gradient(135deg,#10264a,#184180);border:1px solid #d5b55f;border-radius:18px;padding:7px 12px;box-shadow:0 5px 15px #071e4333;line-height:1.15;color:#fff;min-width:104px;white-space:normal}
+#solva-launch b{font-size:13px}#solva-launch small{font-size:10px;margin-top:3px}#solva-launch .solva-grip{display:none}
+#solva-hide-small{top:4px;right:4px;background:#10264a;border:1px solid #d5b55f;width:25px;height:25px;z-index:2;font-size:17px;display:grid;place-items:center;box-shadow:0 2px 8px #071e4333}
+#solva-float:has(.solva-panel:not([hidden])) #solva-hide-small{display:none}
+#solva-drag .solva-orb{position:relative;width:44px;height:44px;background:transparent;flex:none;filter:drop-shadow(0 2px 2px #0005)}
+#solva-launch:hover>span:nth-child(2){border-color:#f9dc8a;box-shadow:0 5px 18px #071e4350}
+@media(max-width:540px){#solva-launch.solva-launch{max-width:112px}#solva-launch .solva-orb{width:92px;height:92px}#solva-launch>span:nth-child(2){min-width:96px;padding:6px 8px}#solva-launch small{font-size:9px}}
+@media(prefers-reduced-motion:reduce){#solva-launch *{transition:none!important;animation:none!important}}
