@@ -125,7 +125,44 @@ async function workspace(operation,input={}){
  else throw Error('Unknown operation');
  if(user?.$id!==id)throw Error('Account changed');return result;
 }
-window.SolvaAuth={open,refresh,getDisplayName:()=>user?displayName():null,workspace};
+const commerceTables=['merchants','storefronts','products','support_tickets','conversations','notifications','messages','public_storefronts','public_products'];
+async function commerce(table,operation,input={}){
+ if(!commerceTables.includes(table))throw Error('Invalid table');
+ const publicTable=table.startsWith('public_'),id=user?.$id;
+ if(!publicTable&&(!id||!checked||busy))throw Error('Sign in first');
+ const location={databaseId:'solvahub',tableId:table};
+ const service=publicTable?new Appwrite.TablesDB((await account(),client)):db();
+ const assertAccount=()=>{if(!publicTable&&(user?.$id!==id||!checked))throw Error('Account changed')};
+ assertAccount();
+ if(operation==='list'){
+  const rows=[];let cursor;
+  do{const queries=[Appwrite.Query.limit(50)];if(cursor)queries.push(Appwrite.Query.cursorAfter(cursor));const page=await service.listRows({...location,queries});assertAccount();rows.push(...page.rows.filter(r=>publicTable||(table==='notifications'||table==='messages'?r.$permissions?.includes(Appwrite.Permission.read(Appwrite.Role.user(id))):owned(r,id))));cursor=page.rows.length===50?page.rows.at(-1).$id:null}while(cursor&&rows.length<250);
+  return rows;
+ }
+ if(publicTable||table==='notifications'||table==='messages')throw Error('Read only');
+ const clean=(v,n,required=true)=>{const x=String(v??'').trim();if((required&&!x)||x.length>n)throw Error('Check required fields and lengths');return x};
+ const pick=(v,values)=>{if(!values.includes(v))throw Error('Invalid option');return v};
+ const parent=async(t,key)=>{if(!safeFileId(key))throw Error('Invalid parent');const r=await service.getRow({databaseId:'solvahub',tableId:t,rowId:key});if(!owned(r,id))throw Error('Access denied');assertAccount();return key};
+ let data;
+ if(operation==='create'||operation==='update'){
+  const d=input.data||{};
+  if(table==='merchants')data={businessName:clean(d.businessName,150),country:clean(d.country,100),category:clean(d.category,100,false),description:clean(d.description,4000,false),contactEmail:clean(d.contactEmail,254,false)};
+  if(table==='storefronts'){const slug=clean(d.slug,80).toLowerCase();if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))throw Error('Use letters, numbers and hyphens for the slug');data={merchantId:await parent('merchants',d.merchantId),name:clean(d.name,150),slug,description:clean(d.description,4000,false),theme:pick(d.theme,['navy','gold','light'])}}
+  if(table==='products'){const price=String(d.price??'').trim();if(!/^\d{1,7}(\.\d{1,2})?$/.test(price))throw Error('Enter a valid price');const priceMinor=Math.round(Number(price)*100);if(priceMinor>100000000)throw Error('Price limit exceeded');data={storefrontId:await parent('storefronts',d.storefrontId),name:clean(d.name,150),description:clean(d.description,4000,false),kind:pick(d.kind,['digital','service','physical','membership']),currency:pick(d.currency,['XCD','USD']),priceMinor}}
+  if(table==='support_tickets')data={subject:clean(d.subject,150),message:clean(d.message,4000),category:pick(d.category,['support','product','account','report'])};
+  if(table==='conversations')data={title:clean(d.title,150)};
+ }
+ assertAccount();
+ if(operation==='create'){const row=await service.createRow({...location,rowId:Appwrite.ID.unique(),data,permissions:ownerPermissions(id)});assertAccount();return row}
+ if(operation==='update'||operation==='delete'){
+  const rowId=input.id;if(!safeFileId(rowId))throw Error('Invalid record');
+  const row=await service.getRow({...location,rowId});if(!owned(row,id))throw Error('Access denied');assertAccount();
+  if(operation==='delete'&&['merchants','storefronts'].includes(table))throw Error('Parent deletion requires backend reconciliation');
+  const result=operation==='update'?await service.updateRow({...location,rowId,data}):await service.deleteRow({...location,rowId});assertAccount();return result
+ }
+ throw Error('Unsupported operation')
+}
+window.SolvaAuth={open,refresh,getDisplayName:()=>user?displayName():null,workspace,commerce};
 const params=new URL(location.href);
 if(params.searchParams.get('auth')==='success'){params.searchParams.delete('auth');history.replaceState(null,'',params.pathname+params.search+params.hash);refresh().then(()=>{open();if(user){message('Signed in successfully.')}else{message('Sign-in could not be verified. Please try again.')}})}else refresh();
 })();
