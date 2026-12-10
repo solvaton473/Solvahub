@@ -49,7 +49,7 @@ function filters(text){
 async function respond(text){
  const {term,currency,cap}=filters(text);try{const d=await load(true);if(isMerchant())return;
  if(/^(hi|hello|hey|thanks|thank you)[!. ]*$/i.test(text)){say('Hi! Tell me what you are looking for, or give me a budget such as “under EC$50”.');return}
- let found=d.products.filter(p=>(!currency||p.currency===currency)&&(cap===null||p.priceMinor<=cap)&&(!term||term.split(' ').every(t=>normalized([p.name,p.description,p.store.name,p.kind].join(' ')).includes(t))));
+ let found=d.products.filter(p=>(!currency||p.currency===currency)&&(cap===null||p.priceMinor<=cap)&&(!term||term.split(' ').every(t=>{const hay=normalized([p.name,p.description,p.store.name,p.kind].join(' '));return hay.includes(t)||(t.endsWith('s')&&hay.includes(t.slice(0,-1)))})));
  found.sort((a,b)=>a.currency.localeCompare(b.currency)||a.priceMinor-b.priceMinor);
  if(!d.products.length){say('There are no published products to compare yet. I won’t invent deals. Browse published stores or check back when listings are available.');return}
  if(!found.length){say('I couldn’t find a published match'+(cap!==null?' within '+currency+' '+(cap/100).toFixed(2):'')+'. Try a broader product name or budget.');return}
@@ -66,6 +66,6 @@ $('buyer-search-form').onsubmit=e=>{e.preventDefault();$('scout-search').value=$
 for(const id of ['scout-search','scout-kind','scout-currency','scout-sort'])$(id).addEventListener(id==='scout-search'?'input':'change',render);
 $('scout-refresh').onclick=()=>{data=null;render()};
 function route(){if(location.hash.startsWith('#marketplace'))render()}
-function sync(){const m=isMerchant();$('scout-float').hidden=m;$('scout-restore').hidden=m||view!=='hidden';if(m){view='closed';$('scout-panel').hidden=true;$('scout-launch').hidden=false;$('scout-log').replaceChildren();say('Hi! I’m SolvaScout. Tell me what you are looking for and your budget.')}else route()}
+function sync(){const m=isMerchant();$('scout-float').hidden=m;$('scout-restore').hidden=m||view!=='hidden';if(m){view='closed';$('scout-panel').hidden=true;$('scout-launch').hidden=false;$('scout-log').replaceChildren();say('Hi! I’m Scout. Tell me what you are looking for and your budget.')}else route()}
 window.addEventListener('solva:account-changed',sync);window.addEventListener('hashchange',route);window.SolvaScout={open,render};sync();
 })();
