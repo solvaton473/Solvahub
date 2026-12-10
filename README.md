@@ -97,3 +97,12 @@ The floating assistant now uses an original procedural 3D model (43 mesh compone
 ## Google sign-in (test release)
 
 Google OAuth is configured through the SolvaHub Appwrite project. Public project configuration lives in `auth-config.js`; provider credentials stay in Appwrite. Apple is deferred. The token callback verifies the browser's OAuth state, removes callback parameters, creates the Appwrite session, and verifies the account. Test sign-in, account display, refresh and sign-out using an authorized Google test account. Guest access remains available. Existing workspace data is shared local demo data, not private account storage. Never enter confidential information there. For production, evaluate a same-site Appwrite custom domain, strengthen frontend script security, and implement per-account storage permissions.
+
+
+## Phase 2 development branch
+
+Appwrite database `solvahub` contains `profiles` and `workspace_drafts`. Both tables enable row security and grant only create to authenticated users at table level. The browser creates records with explicit owner-only read/update/delete permissions. Profile IDs match authenticated account IDs; normal concurrent first logins retry after a conflict. Client-side permissions cannot enforce that an arbitrary row ID belongs to its creator; production profile provisioning should move to a trusted backend to prevent ID squatting. No privileged credentials belong in the frontend.
+
+The account dialog saves profile details and uploads JPG/JPEG/PNG/WebP images up to 2 MiB to the private `profile-images` bucket. The avatarUrl field stores a file ID rather than a public URL. Images are fetched using a short-lived Appwrite JWT and displayed as revocable object URLs. Previous uploads are retained until safe cleanup is implemented. The private workspace supports text drafts of products, websites, apps and workspace settings. Existing demo builder, marketplace, settings and checkout data remain local and shared on the browser; private drafts are not automatically published or imported.
+
+Before deployment test Google login, reload, two simultaneous sessions, saving and reopening profile details, image upload and retrieval, image replacement, logout, cross-account access denial, draft CRUD, multiple tabs, unavailable backend, and mobile layouts. Verify demo functionality remains intact. Test limits and browser cookie/fallback-session behavior. A backend must enforce ownership and quotas for production. No live commerce, payments or AI are enabled by this change.
