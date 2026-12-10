@@ -2,7 +2,7 @@
 'use strict';
 const auth=()=>window.SolvaAuth;
 const tiers=[['basic','Basic',0,['Browse published products and stores','Search and filter products','Compare listed prices manually']],['gold','Gold',1000,['Everything in Basic','Planned: saved products and favourite stores','Planned: deal alerts and member offers']],['platinum','Platinum',2500,['Everything in Gold','Scout shopping assistant entitlement','Planned: personalized recommendations and comparisons']],['diamond','Diamond',4500,['Everything in Platinum','Planned: higher Scout allowance','Planned: priority support and early access']]];
-const packs=[['credits25','25 AI credits',1000],['credits100','100 AI credits',3500],['credits250','250 AI credits',7500]];
+const packs=[['credits25','25 AI credits',510],['credits100','100 AI credits',1790],['credits250','250 AI credits',3851]];
 const money=n=>'EC$'+(n/100).toFixed(2);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function checkout(id){
