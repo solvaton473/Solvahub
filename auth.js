@@ -132,14 +132,15 @@ async function workspace(operation,input={}){
  else throw Error('Unknown operation');
  if(user?.$id!==id)throw Error('Account changed');return result;
 }
-const commerceTables=['merchants','storefronts','products','support_tickets','conversations','notifications','messages','public_storefronts','public_products'];
+const serviceTrades=["Plumbing","Electrical","Carpentry","Masonry and construction","Painting","AC and refrigeration","Appliance repair","Cleaning","Landscaping","Mechanics and automotive","IT and networking","Other"],serviceAreas=["St. George","St. David","St. Andrew","St. Patrick","St. Mark","St. John","Carriacou","Petite Martinique","Islandwide"];
+const commerceTables=['service_provider_drafts','public_service_providers','merchants','storefronts','products','support_tickets','conversations','notifications','messages','public_storefronts','public_products'];
 async function commerce(table,operation,input={}){
  if(!commerceTables.includes(table))throw Error('Invalid table');
  const publicTable=table.startsWith('public_'),id=user?.$id;
- if(!publicTable&&(!id||!checked||busy))throw Error('Sign in first');if(['merchants','storefronts','products'].includes(table)&&!isMerchant())throw Error('Switch to Merchant mode first');
+ if(!publicTable&&(!id||!checked||busy))throw Error('Sign in first');if(['merchants','storefronts','products','service_provider_drafts'].includes(table)&&!isMerchant())throw Error('Switch to Merchant mode first');
  const location={databaseId:'solvahub',tableId:table};
  const service=publicTable?new Appwrite.TablesDB((await account(),client)):db();
- const assertAccount=()=>{if(!publicTable&&(user?.$id!==id||!checked))throw Error('Account changed')};
+ const assertAccount=()=>{if(!publicTable&&(user?.$id!==id||!checked||(table==='service_provider_drafts'&&!isMerchant())))throw Error('Account changed')};
  assertAccount();
  if(operation==='list'){
   const rows=[];let cursor;
@@ -156,6 +157,13 @@ async function commerce(table,operation,input={}){
   if(table==='merchants')data={businessName:clean(d.businessName,150),country:clean(d.country,100),category:clean(d.category,100,false),description:clean(d.description,4000,false),contactEmail:clean(d.contactEmail,254,false)};
   if(table==='storefronts'){const slug=clean(d.slug,80).toLowerCase();if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))throw Error('Use letters, numbers and hyphens for the slug');data={merchantId:await parent('merchants',d.merchantId),name:clean(d.name,150),slug,description:clean(d.description,4000,false),theme:pick(d.theme,['navy','gold','light'])}}
   if(table==='products'){const price=String(d.price??'').trim();if(!/^\d{1,7}(\.\d{1,2})?$/.test(price))throw Error('Enter a valid price');const priceMinor=Math.round(Number(price)*100);if(priceMinor>100000000)throw Error('Price limit exceeded');data={storefrontId:await parent('storefronts',d.storefrontId),name:clean(d.name,150),description:clean(d.description,4000,false),kind:pick(d.kind,['digital','service','physical','membership']),currency:pick(d.currency,['XCD','USD']),priceMinor}}
+  if(table==='service_provider_drafts'){
+   const email=clean(d.contactEmail,254,false),phone=clean(d.phone,30,false);
+   if(email&&!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email))throw Error('Enter a valid business email');
+   if(phone&&(!/^\+?[\d ()-]+$/.test(phone)||phone.replace(/\D/g,'').length<7||phone.replace(/\D/g,'').length>15))throw Error('Enter a valid business telephone');
+   if(!email&&!phone)throw Error('Provide at least one public business contact');
+   data={businessName:clean(d.businessName,150),trade:pick(d.trade,serviceTrades),area:pick(d.area,serviceAreas),description:clean(d.description,2000),contactEmail:email,phone,pricingNote:clean(d.pricingNote,150,false),publicationConsent:pick(d.publicationConsent,['no','yes'])};
+  }
   if(table==='support_tickets')data={subject:clean(d.subject,150),message:clean(d.message,4000),category:pick(d.category,['support','product','account','report'])};
   if(table==='conversations')data={title:clean(d.title,150)};
  }

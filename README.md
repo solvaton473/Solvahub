@@ -1,4 +1,4 @@
-# SolvaHub — v0.3.0 Membership & 3D Scout Preview
+# SolvaHub — v0.3.1 SolvaServices Preview
 
 **By Solvaton Enterprises**  
 Imagine. Build. Earn. Grow.  
@@ -8,6 +8,12 @@ Think Locally. Build Globally.
 
 ### v0.3.0 release note
 The current static preview includes Basic/Gold/Platinum/Diamond buyer membership comparisons, a merchant AI credit wallet, demo checkout and 3D Scout. Basic discovery remains free. Scout requires active Platinum/Diamond; SolvaAI requires merchant credits. Actual upgrades, credit purchases, AI calls and payment processing are disabled. Test prices only: Gold EC$10, Platinum EC$25, Diamond EC$45 per month; 25/100/250 credits EC$5.10/17.90/38.51. Sign in with Google to switch account modes. Historical setup notes below describe earlier prototype behavior; see [W1](W1.md) for current limitations.
+
+
+### v0.3.1 SolvaServices preview
+A free, public service directory for Grenada, Carriacou and Petite Martinique. Navigate to #services, search published providers, filter by trade and parish, or contact a provider by telephone/email for a quote. The directory is intentionally empty until real listings are approved. Signed-in merchants can create, edit and delete their own private service listing drafts from Dashboard > Manage service listings or SolvaBusiness. Client-side role guards are UX controls, not production authorization; Appwrite row permissions isolate drafts, and public service rows are read-only for clients. 
+
+Publication is manual for this preview. An authorized administrator should verify the listing, explicit yes publicationConsent, contact consent, and required fields, then copy only the public fields to public_service_providers (use the draft ID for the public row). Never copy internal consent, account IDs, or private records. Changes/deletions to private drafts do not automatically update public rows; administrators must handle changes, consent withdrawal and unpublishing. Do not advertise credentials as independently verified. No automated approvals, messaging, bookings, reviews, or payments are enabled. No service providers have been seeded. Server-side role enforcement, publication/revocation workflow and live browser testing are required before commercial launch.
 
 ## 1. Getting started
 
