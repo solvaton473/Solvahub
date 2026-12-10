@@ -1,5 +1,5 @@
 # SolvaHub — Opportunity Connected
-Brand guidelines v0.4.0 (development proposal)
+Brand guidelines v0.4.0 (public preview)
 
 ## Purpose
 Opportunity belongs to everyone. SolvaHub connects customers, entrepreneurs, independent professionals and technology, starting in Grenada and the Caribbean.
@@ -36,4 +36,4 @@ SolvaHub is the umbrella brand. SolvaMarket (products/stores), SolvaServices (pr
 **One ecosystem. Endless opportunities.** Shopping and service discovery remain free. Paid AI and membership checkout remain demo-only. Do not describe planned capabilities as available today.
 
 ## Release plan
-Phase 1: brand assets and role-specific web homepages, shared stylesheet, secondary pages. Phase 2: review visual renderings, test mobile and desktop interactions, refine accessibility, refresh all legacy raster install icons, prepare consistent social assets, stationery, launch materials and email templates. Phase 3: only after review, merge and deploy with verified backup. Separate commercial activation gates apply to payments and live AI.
+Phase 1: brand assets and role-specific web homepages, shared stylesheet, secondary pages. Phase 2: review visual renderings, test mobile and desktop interactions, refine accessibility, refresh all legacy raster install icons, prepare consistent social assets, stationery, launch materials and email templates. Phase 3: owner approved deployment of the static v0.4.0 preview with a verified backup; remaining brand assets and browser checks are outstanding. Separate commercial activation gates apply to payments and live AI.
