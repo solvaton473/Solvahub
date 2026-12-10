@@ -1,4 +1,4 @@
-# SolvaHub — Website Prototype v0.1.4
+# SolvaHub — Website Prototype v0.1.5
 
 **By Solvaton Enterprises**  
 Imagine. Build. Earn. Grow.  
@@ -88,3 +88,8 @@ v0.1.3 makes the homepage laptop interactive, adds nine distinct views and prese
 - Studio includes seven configurable template types, desktop/mobile sandboxed previews, an editable HTML source view, HTML downloads, local saved projects and version restoration. Template revisions support theme changes, testimonials, FAQ, names, headlines and calls to action; revisions regenerate template HTML and can overwrite manual edits. Use version history to restore previous code.
 - Live AI is not connected. The assistant uses rules and templates, not a language model; it does not send prompts to any provider. A secure authenticated backend, model API credentials, usage quotas, moderation and billing controls are required for actual model integration. Do not store sensitive data or API keys in browser storage.
 - Deploy index.html, solvaai.js, solvaai.css and all included assets together at the GitHub Pages site root. Generated HTML files are separate local prototypes, not published websites or functional payment systems. Review all generated/edited code before deploying.
+
+
+## 3D SolvaAI mascot
+
+The floating assistant now uses an original procedural 3D model (43 mesh components) in `solva-mascot-model.js`. `solva-mascot.js` provides WebGL rendering and a depth-buffered software fallback; `solva-mascot.css` styles the responsive launcher. The mascot gently floats and turns, supports reduced-motion settings, and retains the original click, drag, hide, minimize, restore and reset-position controls. No external renderer, CDN, or AI API is required. Keep these three files at the site root alongside `index.html` and the original SolvaAI files. The builder remains a local-template demonstration, not a connected language model.
