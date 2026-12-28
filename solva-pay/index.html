@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; img-src data:; script-src 'sha256-oeo0/Zucvn1Hj2h4FOZZTF4EEGzjjz6pOuH1Ge7/eHM='; style-src 'sha256-a4eJmGdPqBbTXyz4MS8UV7uCBDIwbvCD1Cxa7R1Ld2w='; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#006f5c">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMjAiIGhlaWdodD0iMjIwIiB2aWV3Qm94PSIwIDAgMjIwIDIyMCI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTIsMCkgc2NhbGUoMS44MzMzMzMzMzMzMzMzMzMzKSI+PHBhdGggZD0iTTcyIDI1IEgzNiBDMjQgMjUgMTggMzIgMTggNDIgQzE4IDUyIDI2IDU4IDM3IDU4IEg1OSBDNzEgNTggNzggNjQgNzggNzQgQzc4IDg0IDcwIDkwIDU4IDkwIEgyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDA2RjVDIiBzdHJva2Utd2lkdGg9IjEzIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIC8+PHBhdGggZD0iTTY1IDE1IEw3OSAyNSBMNjUgMzUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0YwQjg0QiIgc3Ryb2tlLXdpZHRoPSI5IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIC8+PGNpcmNsZSBjeD0iMjEiIGN5PSI5MCIgcj0iNyIgZmlsbD0iI0YwQjg0QiIvPjwvZz48L3N2Zz4=">
+<style>:root{
+  --ink:#12332f;--muted:#506b65;--purple:#006f5c;--deep:#005646;
+  --lilac:#dff6ee;--mint:#dcf8ed;--green:#097855;--red:#ac354b;
+  --paper:#fff;--bg:#f5f8f6;--line:#dce8e3;--border:#cdded7;
+  --rail:238px;--gutter:clamp(24px,3.6vw,67px);--gap:24px;--radius:21px;
+  font:15px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  color:var(--ink);background:var(--bg);color-scheme:light;
+  -webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%
+}
+*,:before,:after{box-sizing:border-box}
+:where(body,p,h1,h2,h3,h4,pre){margin:0}
+:where(div,span,label,aside,main,section,article,header,footer,form,button,input,select,textarea){min-width:0}
+[hidden]{display:none!important}
+body{overflow-wrap:anywhere}
+h1,h2,h3,h4{font-weight:650;line-height:1.25;letter-spacing:-.035em}
+h1{font-size:clamp(1.9rem,2.65vw,2.5rem);letter-spacing:-.045em}
+h2{font-size:1.25rem}
+h3{font-size:1.1rem}
+small,p,.muted,.hint{color:var(--muted)}
+small,.hint{font-size:.86rem;line-height:1.52}
+strong,b{font-weight:620}
+a{color:var(--purple);text-underline-offset:3px}
+svg{flex:none;vertical-align:middle}
+::selection{background:#dbf9f2;color:#245d4f}
+button,input,select,textarea{font:inherit;color:inherit;background:white;border:1px solid var(--border);border-radius:11px;max-width:100%}
+button,select,summary{cursor:pointer}
+button{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:10px 16px;min-height:42px;
+  font-size:.92rem;line-height:1.3;font-weight:600;letter-spacing:-.01em;
+  transition:color .15s,background-color .15s,border-color .15s,box-shadow .15s,transform .15s
+}
+button svg{width:19px;height:19px}
+button:disabled{cursor:not-allowed;opacity:.52}
+button:active:not(:disabled){transform:translateY(1px)}
+button.primary{background:var(--purple);color:white;border-color:var(--purple);box-shadow:0 2px 3px #16876c14,inset 0 1px #ffffff21}
+button.link,button.iconBtn{background:none;border-color:transparent;box-shadow:none;min-height:34px;padding:5px}
+button.link{color:var(--purple);font-size:.88rem;gap:5px}
+button.iconBtn{width:36px;height:36px;flex:none;border-radius:50%;color:var(--muted)}
+button.link svg{width:16px;height:16px}
+button.secondary{background:var(--lilac);color:var(--deep);border-color:transparent}
+.danger,.error{color:var(--red)}
+button.danger{background:#fff8f9;border-color:#f1d9dc}
+:focus-visible{outline:3px solid #006f5c;outline-offset:3px}
+label{display:grid;gap:7px;font-size:.9rem;font-weight:600}
+input,select,textarea{width:100%;padding:11px 13px;min-height:45px;line-height:1.45;font-weight:400;font-size:.97rem}
+input::placeholder,textarea::placeholder{color:#869994}
+input:is([type=radio],[type=checkbox]){cursor:pointer;accent-color:var(--purple);width:18px;height:18px;min-height:0;margin:0;flex:none}
+label:has(>input:is([type=radio],[type=checkbox])){display:flex;align-items:center;gap:10px}
+textarea{resize:vertical;min-height:90px}
+.error{font-size:.89rem}
+.error:empty,#toast:empty{display:none}
+@media(hover:hover){
+  button:enabled:hover{border-color:#c0e8de;background:#f8fefc}
+  button.primary:enabled:hover{background:var(--deep);border-color:var(--deep)}
+  button.secondary:enabled:hover{background:#e2faf4;border-color:transparent}
+  button.link:enabled:hover{background:none;color:var(--deep);text-decoration:underline;text-underline-offset:3px;border-color:transparent}
+  button.iconBtn:enabled:hover{color:var(--ink);background:#edf4f2;border-color:transparent}
+  button.danger:enabled:hover{border-color:#eebec5;background:#ffeef0}
+}
+
+/* Navigation and account */
+.shell{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);min-height:100svh}
+.rail{display:flex;flex-direction:column;gap:42px;align-self:start;position:sticky;top:0;height:100vh;height:100dvh;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;background:var(--paper);border-right:1px solid var(--line);padding:31px 18px 26px}
+.brand,.mobileBrand{display:inline-flex;align-items:center;flex-wrap:nowrap;color:var(--ink);font-size:1.72rem;letter-spacing:-.055em;font-weight:720;line-height:1;text-decoration:none;white-space:nowrap}
+.brand{margin-left:11px}
+.brand span,.mobileBrand span{color:var(--purple)}
+.brand img,.mobileBrand img{width:39px;height:39px;margin-right:8px}
+.rail nav{display:grid;gap:7px}
+.rail nav button{display:flex;justify-content:flex-start;gap:14px;border:0;background:transparent;color:#647d77;font-size:.98rem;font-weight:530;text-align:left;padding:14px 17px;border-radius:13px;min-height:49px}
+.rail nav svg{width:21px;height:21px}
+.rail nav button:hover{background:#f5faf9;color:#35534c}
+.rail nav button.active{background:var(--lilac);color:var(--purple);font-weight:650}
+.railFoot{margin-top:auto;padding:18px 11px 0;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line)}
+.railFoot strong,.railFoot small{display:block}.railFoot strong{margin-bottom:3px;color:#546d67}
+.mobileBrand{display:none}
+.main{max-width:1420px;width:100%;margin-inline:auto;padding-inline:var(--gutter)}
+.top{display:flex;align-items:center;justify-content:flex-end;gap:24px;padding:24px 0 22px}
+.sandbox,.pill{display:inline-flex;width:max-content;max-width:100%;align-items:center;gap:7px;font-size:.79rem;font-weight:590;line-height:1.3;border-radius:100px;padding:6px 11px;background:var(--lilac);color:#41b79b}
+.sandbox{color:#845109;background:#fff3d6;border:1px solid #f1dfb4}
+.sandbox svg{width:15px;height:15px}
+.sandbox:not(:has(svg)):before{content:"";display:block;flex:none;width:7px;height:7px;border-radius:50%;background:#d88a16}
+.persona{position:relative;display:flex;align-items:center;gap:9px}
+.avatar,.txnIcon{width:42px;height:42px;border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center;background:var(--lilac);color:var(--deep);font-weight:650;letter-spacing:-.025em;font-size:.95rem}
+.persona .avatar{background:#e3fbf5;color:#30c7a3}
+#persona{font-size:.95rem;font-weight:610;padding:8px 23px 8px 0;border:none;background:transparent;min-height:42px;max-width:218px;width:auto;text-overflow:ellipsis;appearance:none}
+.persona:after{content:"";position:absolute;right:5px;width:8px;height:8px;border-right:1.8px solid #526e67;border-bottom:1.8px solid #526e67;transform:translateY(-2px) rotate(45deg);pointer-events:none}
+.content{padding:12px 0 54px}
+.pagehead,.row,.panelHead,.actions,.buttons,.transaction{display:flex;align-items:center;gap:12px}
+.pagehead,.row,.panelHead{justify-content:space-between}
+.pagehead,.actions,.buttons,.row{flex-wrap:wrap}
+.actions,.buttons{gap:10px}
+.pagehead{gap:16px;margin-bottom:26px}
+.pagehead p{margin-top:5px;max-width:72ch}
+.grow{flex:1 1 auto;min-width:0}
+.grow>small,.grow>strong{display:block}
+.grow>strong{font-size:.99rem;letter-spacing:-.015em}
+.grow>small{margin-top:3px}
+.stack{display:grid;align-content:start;gap:17px}
+.dashboard,.primaryCol,.secondaryCol,.columns{display:grid;gap:var(--gap);align-items:start}
+.dashboard{grid-template-columns:minmax(0,1.7fr) minmax(310px,1fr)}
+.columns{grid-template-columns:repeat(2,minmax(0,1fr))}
+.primaryCol,.secondaryCol{grid-template-columns:minmax(0,1fr)}
+.panel,.balance{--inset:clamp(21px,2vw,30px);border-radius:var(--radius);background:var(--paper);padding:var(--inset);border:1px solid var(--line);box-shadow:0 2px 5px #31574e03}
+.panelHead{margin-bottom:18px}
+.panelHead .link{padding-right:0;flex:none}
+.panel>p+button,.panel>p+.actions,.panel>h2+p,.panel>p+form{margin-top:16px}
+.content>.panel+.panel,.content>.info+.panel,.content>.columns+.panel{margin-top:var(--gap)}
+
+/* Balance with a line engraving of a coastal sunrise */
+.balance{
+  border:none;color:white;isolation:isolate;position:relative;overflow:hidden;
+  padding:clamp(26px,2.4vw,40px);
+  background:radial-gradient(ellipse at 85% 0%,#87ebd3,transparent 58%),linear-gradient(115deg,#2dddb3,#4fe2bf 58%,#31cea8);
+  box-shadow:0 8px 18px -9px #2ebf9c42,inset 0 1px #ffffff21
+}
+.balance:before{
+  content:"";position:absolute;inset:0 0 0 auto;height:100%;aspect-ratio:430/260;max-width:100%;pointer-events:none;z-index:-1;
+  background:var(--coast) right bottom/auto 100% no-repeat;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 55%);
+  mask-image:linear-gradient(90deg,transparent 0%,#000 55%)
+}
+.balance .overline{font-size:1rem;color:#edfcf8;font-weight:500;display:flex;align-items:center;gap:10px}
+.balance .money{font-size:clamp(2.4rem,4.15vw,4.1rem);letter-spacing:-.05em;line-height:1.12;margin:10px 0 37px;display:flex;gap:10px;flex-wrap:wrap;align-items:baseline;font-variant-numeric:tabular-nums}
+.money strong{font-weight:590}
+.money small{font-size:.42em;font-weight:510;color:#eafcf7;letter-spacing:-.02em;line-height:1.2}
+.balance .buttons{gap:12px}
+.balance button{border-radius:12px;padding:12px 22px;min-height:45px;font-size:.97rem}
+.balance button.light{background:white;color:#29caa3;border-color:white;box-shadow:0 2px 4px #18886d11}
+.balance button.glass{background:#ffffff21;color:#fff;border-color:#ffffff4d;backdrop-filter:blur(6px)}
+.balance button.light:hover{background:#f0fdfa;border-color:#f0fdfa}
+.balance button.glass:hover{background:#ffffff33;border-color:#ffffff82}
+.balance :focus-visible{outline-color:white}
+
+/* Transfers, payment requests and activity */
+.people{display:grid;grid-template-columns:repeat(auto-fit,minmax(52px,1fr));gap:16px 6px}
+button.person{background:transparent;border:none;display:flex;flex-direction:column;padding:3px 0;gap:9px;font-size:.83rem;font-weight:530;min-height:42px}
+button.person:hover{background:transparent}
+.person .avatar{width:49px;height:49px;font-size:1rem;transition:box-shadow .15s}
+.avatar.maya{background:#e5fbf6;color:#39c9a6}
+.avatar.devon{background:#ffe8d9;color:#a95423}
+.avatar.island{background:#d6f4e7;color:#0d785b}
+.avatar.kibose{background:#dcedff;color:#24569a}
+.person:hover .avatar{box-shadow:0 0 0 3px white,0 0 0 5px #defaf3}
+button.transaction{width:100%;padding:16px 0;gap:14px;text-align:left;font-weight:400;line-height:1.45;border:none;border-radius:0;background:transparent;letter-spacing:normal}
+button.transaction:enabled:hover{background:transparent}
+button.transaction:enabled:hover strong{color:var(--purple)}
+button.transaction:enabled:hover .txnIcon{box-shadow:0 0 0 3px #eefcf9}
+.transaction .grow>small{line-height:1.4}
+#results{margin-top:8px}
+#q{flex:1 1 260px}#filter{flex:0 1 175px}
+.transaction+.transaction,.request+.request{border-top:1px solid var(--line)}
+.panelHead+.transaction{padding-top:2px}
+.transaction:last-child{padding-bottom:0}
+.txnIcon svg{width:20px;height:20px}
+.txnIcon.in,.pill.positive{background:var(--mint);color:var(--green)}
+.txnIcon.out{background:#eefcf9;color:#48cdad}
+.amount{font-size:1rem;line-height:1.4;font-weight:610;letter-spacing:-.015em;text-align:right;flex:none;max-width:48%;font-variant-numeric:tabular-nums}
+.positive{color:var(--green)}
+.pill.muted{background:#f1f5f4;color:#5f736e}
+.request{display:grid;gap:16px}
+.request+.request{margin-top:19px;padding-top:19px}
+.request>.row{flex-wrap:nowrap}
+.request>.row>strong{white-space:nowrap;font-size:.95rem}
+.request>.actions{justify-content:space-between}
+.request .actions button{min-height:36px;padding:8px 12px;font-size:.86rem}
+.empty{padding:30px 15px;color:var(--muted);text-align:center;font-size:.94rem}
+.empty strong,.empty h3{color:var(--ink);display:block;margin-bottom:6px}
+.empty button{margin-top:15px}
+.info{display:flex;align-items:start;gap:11px;padding:17px 19px;border-radius:15px;background:#f0fdfa;color:#478375;font-size:.91rem}
+.info svg{margin-top:1px}
+.info p{color:#5c847a;margin-top:4px;line-height:1.55;font-size:.87rem}
+.content>.info{margin-top:var(--gap)}
+.panel p+pre,.panel pre+p,.panel p+p{margin-top:14px}
+a.secondary{display:inline-flex;align-items:center;font-size:.92rem;font-weight:600;text-decoration:none;background:var(--lilac);color:var(--deep);border-radius:11px;padding:10px 16px;min-height:42px}
+a.secondary:hover{background:#e2faf4}
+.copybox{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.copybox code{flex:1 1 180px;min-width:0}
+.copybox button{min-height:36px;font-size:.87rem;padding:8px 11px}
+.copybox{background:#f6faf9;border-radius:12px;padding:14px 15px;max-width:100%;overflow:auto}
+code,pre{font: .87rem/1.65 ui-monospace,"SFMono-Regular",Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+pre{background:#203631;color:#f4fdfb;border-radius:13px;padding:18px;max-height:440px;overflow:auto}
+dialog{color:var(--ink);border:0;border-radius:22px;padding:clamp(22px,3vw,34px);box-shadow:0 24px 90px #1c4a3f30;background:white;width:min(490px,calc(100% - 28px));max-width:100%;max-height:92vh;max-height:92dvh;overscroll-behavior:contain}
+dialog::backdrop{background:#16312b70;backdrop-filter:blur(4px)}
+dialog .panelHead{margin-bottom:23px}
+dialog .row{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:baseline;gap:15px}
+dialog .row strong{text-align:right;font-size:.96rem}
+dialog .row:has(strong:only-child){display:block}
+dialog p.info{padding:12px 15px;color:var(--green);background:var(--mint);font-weight:560}
+dialog .actions button{flex:1;padding-inline:8px}
+dialog .row+.row{border-top:1px solid var(--line);padding-top:13px;margin-top:-4px}
+#root>.content{width:min(540px,92vw);margin:10vh auto}
+#modal:has(.copybox){width:min(520px,calc(100% - 28px))}
+#modal .copybox code{font-size:.82rem;line-height:1.45}
+#modal .copybox button{background:white;color:var(--purple)}
+dialog .panelHead h2{font-size:1.46rem}
+dialog .panelHead button{background:#f5f8f7}
+dialog form>button.primary{min-height:47px;margin-top:5px}
+#toast{position:fixed;z-index:30;bottom:24px;left:50%;transform:translateX(-50%);color:white;background:#244039;box-shadow:0 6px 30px #214c4223;border-radius:13px;padding:14px 19px;font-size:.94rem;width:max-content;max-width:min(90vw,510px);pointer-events:none}
+
+@media(min-width:1560px){
+  :root{--rail:265px;--gap:28px}
+}
+@media(max-width:1190px){
+  :root{--rail:205px;--gutter:26px;--gap:18px}
+  .rail{padding-inline:12px}
+  .brand{font-size:1.56rem;margin-left:8px}
+  .dashboard{grid-template-columns:minmax(0,1.5fr) minmax(290px,1fr)}
+  .panel{--inset:19px}
+  .person .avatar{width:44px;height:44px}
+}
+@media(max-width:990px){
+  :root{--rail:0px;--bottom:calc(72px + env(safe-area-inset-bottom))}
+  .shell{display:block}
+  .rail{position:fixed;inset:auto 0 0;height:var(--bottom);z-index:20;padding:6px 8px calc(6px + env(safe-area-inset-bottom));border:0;border-top:1px solid var(--line);box-shadow:0 -6px 18px #214d4205}
+  .rail .brand,.railFoot{display:none}
+  .rail nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;height:100%;width:min(100%,670px);margin:auto}
+  .rail nav button{justify-content:center;flex-direction:column;padding:4px 0;gap:4px;font-size:.77rem;letter-spacing:-.015em;border-radius:10px}
+  .rail nav button.active{background:transparent;color:var(--purple)}
+  .rail nav button.active svg{stroke-width:2.25}
+  .mobileBrand{display:inline-flex;font-size:1.42rem;margin-right:auto}
+  .mobileBrand img{width:32px;height:32px;margin-right:5px}
+  .top{padding:18px 0;gap:16px}
+  .content{padding-bottom:calc(var(--bottom) + 32px)}
+  .balance button{padding-inline:17px}
+  .balance .money{font-size:clamp(2.45rem,5.6vw,3.65rem)}
+  #toast{bottom:calc(var(--bottom) + 12px)}
+}
+@media(max-width:760px){
+  :root{--gutter:clamp(14px,4.6vw,26px);--gap:16px;--radius:18px}
+  .content{padding-top:10px}
+  .pagehead{margin-bottom:20px;gap:12px}
+  .pagehead p{font-size:.94rem}
+  .dashboard,.columns{grid-template-columns:minmax(0,1fr)}
+  .primaryCol,.secondaryCol{display:contents}
+  .secondaryCol>.panel:first-child{grid-row:2}
+  .balance{padding:clamp(21px,5.5vw,30px)}
+  .balance .money{margin:8px 0 30px;gap:7px;font-size:clamp(2.25rem,9.4vw,3.4rem)}
+  .balance .buttons{gap:10px}
+  .balance button{padding:11px 17px;min-height:43px}
+  .balance:before{-webkit-mask-image:linear-gradient(90deg,transparent 30%,#000 86%);mask-image:linear-gradient(90deg,transparent 30%,#000 86%)}
+  .person .avatar{width:49px;height:49px}
+  .people{grid-template-columns:repeat(auto-fit,minmax(54px,1fr))}
+  .avatar,.txnIcon{width:39px;height:39px}
+  button.transaction{gap:11px}
+  .grow>strong,.amount{font-size:.95rem}
+  .grow>small{font-size:.81rem}
+  .panelHead{margin-bottom:14px}
+  h2{font-size:1.19rem}
+  input,select,textarea{font-size:16px}
+  dialog .actions button{flex-basis:100px}
+  dialog .row strong{font-size:.9rem}
+}
+@media(max-width:570px){
+  .top{padding:14px 0;gap:14px}
+  .persona .avatar{height:37px;width:37px;font-size:.85rem}
+  #persona{position:absolute;inset:0;width:100%;height:100%;opacity:0;min-height:0;font-size:16px;padding:0}
+  .persona{padding:3px 18px 3px 0}
+  .persona:after{right:1px;width:7px;height:7px}
+  .persona:focus-within{outline:3px solid #006f5c;outline-offset:3px;border-radius:24px}
+  .sandbox{font-size:.74rem;padding:5px 9px;gap:6px}
+  .balance .overline{font-size:.94rem}
+  .pagehead:has(button[data-action=refresh]){flex-wrap:nowrap;align-items:start;position:relative}
+  .pagehead:has(button[data-action=refresh])>div:first-child{flex:1}
+  .pagehead:has(button[data-action=refresh]) h1{padding-right:96px}
+  .pagehead:has(button[data-action=refresh]) .actions{position:absolute;right:0;top:0}
+  .pagehead button[data-action=refresh]{font-size:.83rem;min-height:33px;padding:7px 10px;gap:5px}
+  .pagehead button[data-action=refresh] svg{width:15px;height:15px}
+  #filter{flex-grow:1}
+  button.transaction:has(.pill){display:grid;grid-template-columns:auto minmax(0,1fr) auto;row-gap:4px}
+  .transaction:has(.pill) .txnIcon,.transaction:has(.pill) .grow{grid-row:span 2}
+  .transaction:has(.pill) .pill{grid-area:2/3;justify-self:end;font-size:.74rem;padding:4px 8px}
+  .transaction:has(.pill) .amount{max-width:none}
+  .balance button{padding-inline:14px;font-size:.93rem}
+  .panel{--inset:17px}
+  .panelHead{gap:9px}
+  button.transaction{gap:10px}
+  .rail nav button{font-size:clamp(.67rem,2.82vw,.77rem)}
+}
+@media(max-width:380px){
+  .mobileBrand{font-size:1.26rem}
+  .mobileBrand img{width:28px;height:28px}
+  .balance button{padding-inline:10px;gap:6px}
+  .balance:before{right:-26px;-webkit-mask-image:linear-gradient(90deg,transparent 42%,#000 84%);mask-image:linear-gradient(90deg,transparent 42%,#000 84%)}
+  .panel{--inset:14px}
+  .person .avatar{width:43px;height:43px}
+  .transaction .txnIcon{width:34px;height:34px}
+  .amount{font-size:.88rem}
+  .top{gap:9px}
+  .rail{padding-inline:2px}
+  .rail nav button{font-size:.66rem}
+}
+@media(prefers-reduced-motion:reduce){
+  *{scroll-behavior:auto!important;transition-duration:0s!important;animation-duration:0s!important}
+}
+/* Coastal art */
+.balance{--coast:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 430 260'%3E%3Cdefs%3E%3ClinearGradient id='sun' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop stop-color='%23fff5cf'/%3E%3Cstop offset='1' stop-color='%23ffb6ed'/%3E%3C/linearGradient%3E%3Cpattern id='sky' width='5' height='4' patternUnits='userSpaceOnUse'%3E%3Cpath d='M0 2h5' stroke='%23F9D4EF' stroke-width='2'/%3E%3C/pattern%3E%3C/defs%3E%3Cg fill='none' stroke='%23f3edff' stroke-width='.6' opacity='.41'%3E%3Ccircle cx='310' cy='96' r='65'/%3E%3Ccircle cx='310' cy='96' r='72'/%3E%3Ccircle cx='310' cy='96' r='79'/%3E%3Ccircle cx='310' cy='96' r='86'/%3E%3Ccircle cx='310' cy='96' r='93'/%3E%3C/g%3E%3Ccircle cx='310' cy='96' r='55' fill='url(%23sun)' opacity='.88'/%3E%3Cpath d='M255 95a55 55 0 0 0 110 0' fill='url(%23sky)'/%3E%3Cpath d='M180 52q10-4 17 4 5-12 16-13M210 65q7-2 11 3 3-7 10-7' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round' opacity='.8'/%3E%3Cpath d='M-10 186 C76 165 130 166 188 125 S226 80 261 103 S305 128 354 104 Q394 84 441 103V265H-10Z' fill='%238674fb'/%3E%3Cg fill='none' stroke='%23eee5ff' stroke-width='.73' opacity='0.45'%3E%3Cpath id='p0' d='M-10 186 C76 165 130 166 188 125 S226 80 261 103 S305 128 354 104 Q394 84 441 103'/%3E%3Cuse href='%23p0' y='5'/%3E%3Cuse href='%23p0' y='10'/%3E%3Cuse href='%23p0' y='15'/%3E%3Cuse href='%23p0' y='20'/%3E%3Cuse href='%23p0' y='25'/%3E%3Cuse href='%23p0' y='30'/%3E%3Cuse href='%23p0' y='35'/%3E%3Cuse href='%23p0' y='40'/%3E%3Cuse href='%23p0' y='45'/%3E%3Cuse href='%23p0' y='50'/%3E%3Cuse href='%23p0' y='55'/%3E%3Cuse href='%23p0' y='60'/%3E%3Cuse href='%23p0' y='65'/%3E%3Cuse href='%23p0' y='70'/%3E%3Cuse href='%23p0' y='75'/%3E%3Cuse href='%23p0' y='80'/%3E%3Cuse href='%23p0' y='85'/%3E%3Cuse href='%23p0' y='90'/%3E%3Cuse href='%23p0' y='95'/%3E%3Cuse href='%23p0' y='100'/%3E%3Cuse href='%23p0' y='105'/%3E%3Cuse href='%23p0' y='110'/%3E%3Cuse href='%23p0' y='115'/%3E%3Cuse href='%23p0' y='120'/%3E%3Cuse href='%23p0' y='125'/%3E%3C/g%3E%3Cpath d='M-10 208 Q90 190 151 166 T278 129 C352 130 366 56 440 47V265H-10Z' fill='%235d4ade'/%3E%3Cg fill='none' stroke='%23eee5ff' stroke-width='.73' opacity='0.6'%3E%3Cpath id='p1' d='M-10 208 Q90 190 151 166 T278 129 C352 130 366 56 440 47'/%3E%3Cuse href='%23p1' y='4'/%3E%3Cuse href='%23p1' y='8'/%3E%3Cuse href='%23p1' y='12'/%3E%3Cuse href='%23p1' y='16'/%3E%3Cuse href='%23p1' y='20'/%3E%3Cuse href='%23p1' y='24'/%3E%3Cuse href='%23p1' y='28'/%3E%3Cuse href='%23p1' y='32'/%3E%3Cuse href='%23p1' y='36'/%3E%3Cuse href='%23p1' y='40'/%3E%3Cuse href='%23p1' y='44'/%3E%3Cuse href='%23p1' y='48'/%3E%3Cuse href='%23p1' y='52'/%3E%3Cuse href='%23p1' y='56'/%3E%3Cuse href='%23p1' y='60'/%3E%3Cuse href='%23p1' y='64'/%3E%3Cuse href='%23p1' y='68'/%3E%3Cuse href='%23p1' y='72'/%3E%3Cuse href='%23p1' y='76'/%3E%3C/g%3E%3Cpath d='M-10 157 C82 116 121 116 184 145 S254 183 310 153 S383 104 442 117V265H-10Z' fill='%235137d3'/%3E%3Cg fill='none' stroke='%23eee5ff' stroke-width='.73' opacity='0.77'%3E%3Cpath id='p2' d='M-10 157 C82 116 121 116 184 145 S254 183 310 153 S383 104 442 117'/%3E%3Cuse href='%23p2' y='5'/%3E%3Cuse href='%23p2' y='10'/%3E%3Cuse href='%23p2' y='15'/%3E%3Cuse href='%23p2' y='20'/%3E%3Cuse href='%23p2' y='25'/%3E%3Cuse href='%23p2' y='30'/%3E%3Cuse href='%23p2' y='35'/%3E%3Cuse href='%23p2' y='40'/%3E%3Cuse href='%23p2' y='45'/%3E%3Cuse href='%23p2' y='50'/%3E%3Cuse href='%23p2' y='55'/%3E%3Cuse href='%23p2' y='60'/%3E%3Cuse href='%23p2' y='65'/%3E%3C/g%3E%3Cpath fill='%234332bf' d='M-5 200Q85 210 158 176C249 134 340 196 437 168V265H-5Z'/%3E%3Cg stroke='%23ddd6ff' stroke-width='.95' opacity='.8' fill='none'%3E%3Cpath d='M-5 200Q85 210 158 176C249 134 340 196 437 168'/%3E%3Cpath d='M-5 204Q85 215 158 180C249 143 340 198 437 174'/%3E%3Cpath d='M-5 208Q85 220 158 184C249 152 340 200 437 180'/%3E%3Cpath d='M-5 212Q85 225 158 188C249 161 340 202 437 186'/%3E%3Cpath d='M-5 216Q85 230 158 192C249 170 340 204 437 192'/%3E%3Cpath d='M-5 220Q85 235 158 196C249 179 340 206 437 198'/%3E%3Cpath d='M-5 224Q85 240 158 200C249 188 340 208 437 204'/%3E%3Cpath d='M-5 228Q85 245 158 204C249 197 340 210 437 210'/%3E%3Cpath d='M-5 232Q85 250 158 208C249 206 340 212 437 216'/%3E%3Cpath d='M-5 236Q85 255 158 212C249 215 340 214 437 222'/%3E%3Cpath d='M-5 240Q85 260 158 216C249 224 340 216 437 228'/%3E%3Cpath d='M-5 244Q85 265 158 220C249 233 340 218 437 234'/%3E%3Cpath d='M-5 248Q85 270 158 224C249 242 340 220 437 240'/%3E%3Cpath d='M-5 252Q85 275 158 228C249 251 340 222 437 246'/%3E%3Cpath d='M-5 256Q85 280 158 232C249 260 340 224 437 252'/%3E%3Cpath d='M-5 260Q85 285 158 236C249 269 340 226 437 258'/%3E%3Cpath d='M-5 264Q85 290 158 240C249 278 340 228 437 264'/%3E%3Cpath d='M-5 268Q85 295 158 244C249 287 340 230 437 270'/%3E%3Cpath d='M-5 272Q85 300 158 248C249 296 340 232 437 276'/%3E%3Cpath d='M-5 276Q85 305 158 252C249 305 340 234 437 282'/%3E%3Cpath d='M-5 280Q85 310 158 256C249 314 340 236 437 288'/%3E%3Cpath d='M-5 284Q85 315 158 260C249 323 340 238 437 294'/%3E%3Cpath d='M-5 288Q85 320 158 264C249 332 340 240 437 300'/%3E%3Cpath d='M-5 292Q85 325 158 268C249 341 340 242 437 306'/%3E%3Cpath d='M-5 296Q85 330 158 272C249 350 340 244 437 312'/%3E%3C/g%3E%3C/svg%3E")}
+
+.copybox>div{flex:1 1 130px}
+.copybox>div>strong,.copybox>div>code{display:block}
+.copybox>div>strong{font-size:.83rem;color:var(--muted);margin-bottom:3px}
+#modal .copybox button{color:var(--purple);background:white}
+@media(max-width:690px){
+ .top{display:grid;grid-template-columns:1fr auto;gap:9px 6px}
+ .top .persona{grid-column:2;grid-row:1;justify-self:end}
+ .top .sandbox{grid-column:1/-1;grid-row:2;justify-self:start}
+}
+
+.brand span,.mobileBrand span{color:#006f5c}.railFoot strong{color:#006f5c}.brand img,.mobileBrand img{object-fit:contain}
+</style>
+<title>Solva Pay · Offline preview</title>
+</head>
+<body>
+<div id="root"><main class="content">Opening your test wallet…</main></div>
+<dialog id="modal" aria-labelledby="title"></dialog>
+<div hidden id="toast" role="status"></div>
+<noscript>Enable JavaScript to use this offline preview.</noscript><script>"use strict";
+const $=s=>document.querySelector(s),root=$("#root"),modal=$("#modal");
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const paths={
+ wallet:"M21 9V6H5a2 2 0 010-4h13v4M3 4v15a2 2 0 002 2h16v-5M21 9h-5a3.5 3.5 0 000 7h5zM16 12.5h.1",
+ activity:"M3 12a9 9 0 109-9 9 9 0 00-8 5M3 3v6h6m3-2v5l4 2",
+ requests:"M7 3h10v4H7zM7 5H4v16h16V5h-3M8 12h8m-8 4h5",
+ checkout:"M2 5h20v14H2zM2 10h20M6 15h4",
+ developers:"M7 7l-5 5 5 5m10-10 5 5-5 5M14 4l-4 16",
+ send:"M5 19L19 5M6 5h13v13",receive:"M19 5L5 19M5 6v13h13",plus:"M12 4v16M4 12h16",
+ close:"M6 6l12 12M6 18L18 6",copy:"M9 9h12v12H9zM15 5V3H3v12h2",right:"M4 12h16m-6-6 6 6-6 6",ok:"M5 12l5 5L20 7",
+ check:"M12 2L3 6v6q1 7 9 10 8-3 9-10V6zM8 12l3 3 5-6",
+ refresh:"M3 12a9 9 0 1 0 3-7L3 8m0-6v6h6"
+};
+const icon=k=>'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[k]+'"/></svg>';
+const brand='<img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMjAiIGhlaWdodD0iMjIwIiB2aWV3Qm94PSIwIDAgMjIwIDIyMCI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTIsMCkgc2NhbGUoMS44MzMzMzMzMzMzMzMzMzMzKSI+PHBhdGggZD0iTTcyIDI1IEgzNiBDMjQgMjUgMTggMzIgMTggNDIgQzE4IDUyIDI2IDU4IDM3IDU4IEg1OSBDNzEgNTggNzggNjQgNzggNzQgQzc4IDg0IDcwIDkwIDU4IDkwIEgyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDA2RjVDIiBzdHJva2Utd2lkdGg9IjEzIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIC8+PHBhdGggZD0iTTY1IDE1IEw3OSAyNSBMNjUgMzUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0YwQjg0QiIgc3Ryb2tlLXdpZHRoPSI5IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIC8+PGNpcmNsZSBjeD0iMjEiIGN5PSI5MCIgcj0iNyIgZmlsbD0iI0YwQjg0QiIvPjwvZz48L3N2Zz4=" width="36" height="36" alt=""><div>Solva<span>Pay</span></div>';
+const pages={wallet:'Wallet',activity:'Activity',requests:'Requests',checkout:'Checkout',developers:'Developers'};
+const btn=(a,label,ref='',cls='secondary',attrs='')=>'<button type="button" data-action="'+a+'" data-id="'+esc(ref)+'" class="'+cls+'" '+attrs+'>'+label+'</button>';
+const goBtn=(to,label)=>btn('go',label,to,'link');
+const box=(title,body,action='')=>'<section class="panel"><div class="panelHead"><h2>'+esc(title)+'</h2>'+action+'</div>'+body+'</section>';
+const empty=t=>'<p class="empty">'+esc(t)+'</p>';
+const formatXCD=n=>(n/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const money=n=>'EC$'+formatXCD(n);
+const time=t=>new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'America/Grenada'});
+const avatar=p=>'<span class="avatar '+esc(p.id)+'">'+esc(p.name.split(' ').map(x=>x[0]).join(''))+'</span>';
+const pill=s=>'<span class="pill '+(s==='paid'?'positive':'muted')+'">'+esc(s)+'</span>';
+const field=(title,name,attrs,value='')=>'<label>'+title+'<input name="'+name+'" '+attrs+' value="'+esc(value)+'"></label>';
+const details=(k,v)=>'<div class="row"><span class="hint">'+esc(k)+'</span><strong>'+esc(v)+'</strong></div>';
+// In-memory preview routes identify dialogs in this page only.
+const linkTo=(kind,ref)=>kind+'/'+ref;
+const tabLink=(url,label='Open preview',recipient='')=>'<div class="copybox"><div><strong>This tab only</strong><code>#'+esc(url)+'</code></div>'+btn('openTab',esc(label),recipient+'|'+url)+'</div>';
+let as='kibose',data,loading=0,busy=false,timer,screen='wallet';
+const actor=id=>data.people.find(p=>p.id===id)||{id:'unknown',name:'Test reserve'};
+const others=()=>data.people.filter(p=>p.id!==as);
+const pending=()=>data.requests.filter(r=>r.status==='pending');
+const route=()=>screen.split('/');
+const current=()=>['request','pay','send'].includes(route()[0])?({request:'requests',pay:'checkout',send:'wallet'})[route()[0]]:Object.hasOwn(pages,route()[0])?route()[0]:'wallet';
+const nav=async page=>{
+ if(modal.open)modal.close();
+ screen=page;
+ window.scrollTo(0,0);
+ await load();
+};
+const toast=text=>{const t=$('#toast');(modal.open?modal:document.body).append(t);t.textContent=text;t.hidden=false;clearTimeout(timer);timer=setTimeout(()=>t.hidden=true,3800)};
+function releaseToast(){if(modal.contains($('#toast')))document.body.append($('#toast'))}
+modal.onclose=()=>{if(!modal.open){screen=current();releaseToast();modal.replaceChildren()}};
+modal.oncancel=e=>{if(busy)e.preventDefault()};
+// No server, storage, API key, external link or network request.
+let counter=0;
+const next=prefix=>prefix+'_'+String(++counter).padStart(5,'0');
+const preview=(()=>{
+ const wallets=[
+   {id:'kibose',name:'Kibose Hamilton',balance:120000},
+   {id:'maya',name:'Maya James',balance:62000},
+   {id:'devon',name:'Devon Noel',balance:83500},
+   {id:'island',name:'Island Studio',balance:0}
+ ];
+ const entries=[],requests=[],orders=[],posts=new Map();
+ const now=(hours=0)=>new Date(Date.now()-3600000*hours).toISOString();
+ function check(test,message){if(!test)throw Error(message)}
+ function wallet(id){
+  const found=wallets.find(v=>v.id===id);
+  check(found,'Choose an available test profile.');
+  return found;
+ }
+ function amount(n){
+  check(Number.isSafeInteger(n)&&n>=1&&n<=1000000,'Choose an amount from EC$0.01 to EC$10,000.00.');
+ }
+ function text(s=''){
+  check(typeof s==='string'&&s.length<=120&&!/[\u0000-\u001f\u007f]/.test(s),'Use a single line of up to 120 characters.');
+  return s.trim();
+ }
+ function transfer(from,to,n,note,kind='transfer',hours=0){
+  amount(n);
+  const source=wallet(from),recipient=wallet(to);
+  check(source!==recipient,'Choose another test profile.');
+  check(source.balance>=n,'Insufficient test balance.');
+  const tx={id:next('tx'),from,to,amount:n,note:text(note),kind,at:now(hours)};
+  source.balance-=n;
+  recipient.balance+=n;
+  entries.unshift(tx);
+  return tx;
+ }
+ function request(from,to,n,note,hours=0){
+  amount(n);
+  check(wallet(from)!==wallet(to),'Choose another test profile.');
+  const req={id:next('req'),from,to,amount:n,note:text(note),at:now(hours),status:'pending'};
+  requests.unshift(req);
+  return req;
+ }
+ transfer('maya','kibose',8000,'Photo prints','transfer',70);
+ transfer('kibose','devon',3000,'Lunch','transfer',39);
+ transfer('devon','maya',2500,'Shared ride','transfer',23);
+ request('maya','kibose',4500,'Weekend lunch',2);
+ function read(path){
+  if(path==='/api/state?as='+as){
+   const mine=x=>x.from===as||x.to===as;
+   return {me:{...wallet(as)},people:wallets.map(({id,name})=>({id,name})),
+    history:entries.filter(mine),requests:requests.filter(mine),
+    payments:orders.filter(p=>as==='island'||p.payer===as)};
+  }
+  const order=orders.find(p=>path==='/api/payments/'+p.id);
+  check(order,'This checkout is no longer available.');
+  return order;
+ }
+ function write(path,b){
+  if(path==='/api/send')return transfer(as,b.to,b.amount,b.note);
+  if(path==='/api/requests')return request(as,b.to,b.amount,b.note);
+  const action=/^\/api\/requests\/([\w-]+)\/(pay|decline|cancel)$/.exec(path);
+  if(action){
+   const [,id,verb]=action,r=requests.find(x=>x.id===id);
+   check(r&&r.status==='pending','This request is no longer pending.');
+   check(as===(verb==='cancel'?r.from:r.to),'Please switch to the assigned test profile.');
+   if(verb==='pay')transfer(r.to,r.from,r.amount,r.note,'request');
+   r.status={pay:'paid',decline:'declined',cancel:'cancelled'}[verb];
+   return r;
+  }
+  if(path==='/api/payments'){
+   check(as==='island','Choose Island Studio to create a checkout.');
+   amount(b.amount);
+   check(b.currency==='XCD','Use XCD.');
+   check(/^[A-Za-z0-9_-]{1,64}$/.test(b.reference),'Use a short order reference with letters, numbers, hyphens or underscores.');
+   check(!orders.some(p=>p.reference===b.reference),'This order reference has already been used.');
+   const id=next('pay');
+   const p={id,amount:b.amount,description:text(b.description),reference:b.reference,
+    currency:'XCD',at:now(),status:'pending',checkout_url:linkTo('pay',id)};
+   orders.unshift(p);
+   return p;
+  }
+  const update=/^\/api\/payments\/([\w-]+)\/(pay|refund)$/.exec(path);
+  check(update,'Unknown preview action.');
+  const [,id,verb]=update,p=orders.find(x=>x.id===id);
+  check(p,'Checkout unavailable.');
+  if(verb==='pay'){
+   check(as!=='island'&&p.status==='pending','Choose a pending checkout and a buyer.');
+   transfer(as,'island',p.amount,p.description||p.reference,'payment');
+   p.payer=as;
+   p.status='paid';
+  }else{
+   check(as==='island'&&p.status==='paid','Choose a paid order as Island Studio.');
+   transfer('island',p.payer,p.amount,'Refund · '+p.reference,'refund');
+   p.status='refunded';
+  }
+  return p;
+ }
+ return (path,body,key)=>{
+  if(!body)return structuredClone(read(path));
+  const token=as+'/'+key,old=posts.get(token),signature=JSON.stringify([path,body]);
+  if(old){
+   check(old.signature===signature,'This operation already completed.');
+   return structuredClone(old.result);
+  }
+  const result=structuredClone(write(path,body));
+  posts.set(token,{signature,result});
+  return result;
+ };
+})();
+async function api(path,body,key){return preview(path,body,key)}
+function transaction(t){
+ const incoming=t.to===as,peer=actor(incoming?t.from:t.to);
+ return '<button type="button" class="transaction" data-action="receipt" data-id="'+esc(t.id)+'"><span class="txnIcon '+(incoming?'in':'out')+'">'+icon(incoming?'receive':'send')+'</span><span class="grow"><strong>'+esc(peer.name)+'</strong><small>'+esc(t.note||t.kind)+' · '+time(t.at)+'</small></span><span class="amount '+(incoming?'positive':'')+'">'+(incoming?'+':'−')+money(t.amount)+'</span></button>';
+}
+function requests(items){
+ return items.map(r=>{
+  const pay=r.to===as,other=actor(pay?r.from:r.to);
+  return '<article class="request"><div class="row">'+avatar(other)+'<div class="grow"><strong>'+esc(other.name)+'</strong><small>'+esc(r.note||(pay?'Requested from you':'You requested'))+'</small></div><strong>'+money(r.amount)+'</strong></div><div class="actions">'+(r.status==='pending'?btn('request',pay?'Review & pay':'View request',r.id,'secondary'):pill(r.status))+ '<small>'+time(r.at)+'</small></div></article>'
+ }).join('')||empty('No requests here.');
+}
+function header(title,detail,buttons=''){
+ return '<div class="pagehead"><div><h1>'+esc(title)+'</h1><p>'+esc(detail)+'</p></div><div class="actions">'+buttons+'</div></div>'
+}
+function wallet(){
+ const list=pending(),people=others();
+ return header('Hello, '+data.me.name.split(' ')[0],'Your test wallet in Eastern Caribbean dollars.',btn('refresh',icon('refresh')+' Refresh'))+
+ '<div class="dashboard"><div class="primaryCol"><section class="balance"><div class="overline">Available balance</div><div class="money"><small>EC$</small><strong>'+formatXCD(data.me.balance)+'</strong></div><div class="buttons">'+btn('send',icon('send')+' Send','','light')+btn('receive',icon('receive')+' Receive','','glass')+'</div></section>'+
+ box('Recent activity',data.history.slice(0,5).map(transaction).join('')||empty('Your transfers will appear here.'),goBtn('activity','View all '+icon('right')))+'</div><div class="secondaryCol">'+
+ box('Quick send','<div class="people">'+people.map(p=>btn('send',avatar(p)+'<span>'+esc(p.name.split(' ')[0])+'</span>',p.id,'person')).join('')+'</div>')+
+ box('Requests',requests(list.slice(0,2)),goBtn('requests','View all'))+
+ '<div class="info">'+icon('check')+'<div><strong>Test funds only</strong><p>Switch profiles to try both sides of a transfer. No real money moves.</p></div></div></div></div>';
+}
+function activity(){
+ return header('Activity','Transfer receipts in Grenada time.',btn('refresh',icon('refresh')+' Refresh'))+box('Wallet history','<div class="actions"><input type="search" id="q" placeholder="Search name, reference or note" aria-label="Search transfers"><select id="filter" aria-label="Transfer direction"><option value="all">All transfers</option><option value="in">Received</option><option value="out">Sent</option></select></div><div id="results"></div>');
+}
+function renderHistory(){
+ const q=$("#q").value.trim().toLowerCase(),type=$("#filter").value;
+ $("#results").innerHTML=data.history.filter(t=>(type==='all'||(type==='in'?t.to===as:t.from===as))&&[t.id,t.note,t.kind,actor(t.from).name,actor(t.to).name].join(' ').toLowerCase().includes(q)).map(transaction).join('')||empty('No matching transactions.');
+}
+function requestPage(){
+ return header('Requests','Review or decline a request. Only the named payer can pay it.',btn('ask',icon('plus')+' New request','','primary'))+'<div class="columns">'+box('Received',requests(data.requests.filter(r=>r.to===as)))+box('Sent',requests(data.requests.filter(r=>r.from===as)))+'</div>';
+}
+function checkout(){
+ const shop=as==='island';
+ return header('Checkout',shop?'Create payment links for your store and manage refunds.':'Use a test wallet to pay an Island Studio checkout link.',shop?btn('create',icon('plus')+' Create checkout','','primary'):btn('switch','Try merchant view','island','primary'))+
+ box(shop?'Store orders':'My purchases',data.payments.map(p=>'<button type="button" class="transaction" data-action="pay" data-id="'+esc(p.id)+'"><span class="txnIcon in">'+icon('checkout')+'</span><span class="grow"><strong>'+esc(p.description||p.reference)+'</strong><small>'+esc(p.reference)+' · '+time(p.at)+'</small></span>'+pill(p.status)+'<span class="amount">'+money(p.amount)+'</span></button>').join('')||empty(shop?'Create a checkout and choose a test buyer.':'Your test purchases will appear here.'))+
+ '<div class="info">'+icon('check')+'<div><strong>Local simulation</strong><p>Links work only in this tab until you reload it. No card or bank details are needed.</p></div></div>';
+}
+function developers(){
+ return header('Developers','Explore the checkout flow here, then use the companion ZIP for the working local APIs.')+
+ '<div class="stack">'+box('Try the merchant view','<p>Create a checkout as Island Studio, choose a test buyer, and confirm a payment. Return to Island Studio to issue a full refund.</p>'+btn('merchant','Try merchant checkout','','primary'))+
+ box('Inside the Solva Pay ZIP','<p>Run the Node.js sandbox to test API keys, merchant payments, refunds and event history. The package includes the OpenAPI specification, an integration guide and a sample store.</p><p>See <code>INTEGRATE.md</code> for the setup instructions. This offline preview keeps all changes in this browser tab and resets when you reload.</p>')+
+ '<div class="info">'+icon('check')+'<div><strong>Test funds only</strong><p>Both versions simulate payments. No bank, card or real account details are needed.</p></div></div></div>';
+}
+function draw(){
+ const active=current();
+ root.innerHTML='<div class="shell"><aside class="rail"><div class="brand">'+brand+'</div><nav aria-label="Main">'+Object.entries(pages).map(([k,t])=>btn('go',icon(k)+'<span>'+t+'</span>',k,k===active?'active':'',k===active?'aria-current="page"':'')).join('')+'</nav><div class="railFoot"><strong>Payments made clearer.</strong><small>Solva Pay · v1.0.0</small></div></aside><div class="main"><header class="top"><div class="mobileBrand">'+brand+'</div><span class="sandbox">Offline preview · resets on reload</span><label class="persona">'+avatar(data.me)+'<select aria-label="Switch test profile" id="persona">'+data.people.map(p=>'<option value="'+esc(p.id)+'" '+(p.id===as?'selected':'')+'>'+esc(p.name)+'</option>').join('')+'</select></label></header><main class="content">'+({wallet,activity,checkout,requests:requestPage,developers})[active]()+'</main></div></div>';
+ $('#persona').onchange=e=>switchUser(e.target.value);
+ if(active==='activity'){$('#q').oninput=renderHistory;$('#filter').onchange=renderHistory;renderHistory()}
+}
+
+
+function dialog(title,body,submit,fn){
+ releaseToast();
+ modal.innerHTML='<div class="panelHead"><h2 id="title">'+esc(title)+'</h2>'+btn('close',icon('close'),'','iconBtn','aria-label="Close"')+'</div><form class="stack">'+body+'<div class="error" role="alert"></div>'+(submit?'<button class="primary" type="submit">'+esc(submit)+'</button>':'')+'</form>';
+ const f=modal.querySelector('form'),key=next('form');
+ f.onsubmit=async e=>{
+  e.preventDefault();if(busy||!fn)return;
+  busy=true;const button=f.querySelector('[type=submit]'),error=f.querySelector('.error');
+  button.disabled=true;error.textContent='';const old=button.textContent;button.textContent='Working…';
+  try{await fn(Object.fromEntries(new FormData(f)),key)}
+  catch(err){error.textContent=err.message||'Check the activity log before trying again.'}
+  finally{busy=false;button.disabled=false;button.textContent=old}
+ };
+ if(!modal.open)modal.showModal();
+ f.querySelector('input,select,button')?.focus();
+}
+async function load(follow=true){
+ const seq=++loading;
+ try{
+  const result=await api('/api/state?as='+encodeURIComponent(as));
+  if(seq!==loading)return;
+  data=result;draw();
+  if(follow){
+   const [kind,ref]=route();
+   if(!ref||!/^[\w-]{1,80}$/.test(ref))return;
+   if(kind==='send'){
+    if(as===ref)return dialog('Receive a transfer','<p>This link belongs to the selected profile. Choose a different wallet to send funds.</p>'+switchers(ref));
+    if(others().some(p=>p.id===ref))compose(false,ref);else toast('Unknown wallet.');
+   }
+   if(kind==='request')showRequest(ref);
+   if(kind==='pay')await payment(ref,seq);
+  }
+ }catch(error){
+  if(seq!==loading)return;
+  root.innerHTML='<main class="content">'+box('Sandbox unavailable','<p>'+esc(error.message)+'</p>'+btn('refresh','Try again'))+'</main>';
+ }
+}
+function switchers(exclude){return '<div class="actions">'+data.people.filter(p=>p.id!==exclude).map(p=>btn('switch','Use '+esc(p.name.split(' ')[0]),p.id)).join('')+'</div>'}
+function switchUser(id){
+ if(modal.open)modal.close();as=id;
+ root.inert=true;load().finally(()=>root.inert=false);
+}
+async function success(title,body){
+ screen=current();
+ await load(false);
+ dialog(title,'<p class="info">'+icon('ok')+' Test funds only</p>'+body+btn('close','Done','','primary'));
+}
+function receipt(t,done=false){
+ const body=details('Amount',money(t.amount))+details('From',actor(t.from).name)+details('To',actor(t.to).name)+details('Time',time(t.at)+' AST')+
+ (t.note?details('Note',t.note):'')+details('Reference',t.id);
+ return done?success('Transfer complete',body):dialog('Transaction details',body+pill('Sandbox transfer'));
+}
+const amountField=()=>field('Amount in EC$','value','required inputmode="decimal" placeholder="0.00" maxlength="8"');
+function cents(value){
+ if(!/^(?:0|[1-9]\d{0,4})(?:\.\d{1,2})?$/.test(value.trim()))throw Error('Enter a number with up to two decimal places.');
+ const [a,b='']=value.trim().split('.'),n=Number(a)*100+Number(b.padEnd(2,'0'));
+ if(n<1||n>1000000)throw Error('Choose an amount from EC$0.01 to EC$10,000.00.');
+ return n;
+}
+function compose(ask,recipient){
+ const options=others().map(p=>'<option value="'+p.id+'" '+(p.id===recipient?'selected':'')+'>'+esc(p.name)+'</option>').join('');
+ dialog(ask?'Request money':'Send money','<label>'+(ask?'Request from':'Send to')+'<select required name="to"><option value="">Choose a test profile</option>'+options+'</select></label>'+
+ amountField()+field('Note (optional)','note','maxlength="120" placeholder="What’s it for?"')+'<small>Available test funds · '+money(data.me.balance)+'</small>','Review',v=>{
+  const amount=cents(v.value);
+  if(!ask&&amount>data.me.balance)throw Error('Insufficient test balance.');
+  dialog(ask?'Check your request':'Confirm transfer',details('From',ask?actor(v.to).name:data.me.name)+details('To',ask?data.me.name:actor(v.to).name)+details('Amount',money(amount))+(v.note?details('Note',v.note):'')+
+  '<p class="hint">'+(ask?'Only the named payer can accept this test request.':'The test transfer posts immediately. Check the recipient and amount.')+'</p>',(ask?'Request ':'Send ')+money(amount),async(_,key)=>{
+    const result=await api(ask?'/api/requests':'/api/send',{to:v.to,amount,note:v.note},key);
+    if(ask)await success('Request created',details('Payer',actor(v.to).name)+details('Amount',money(amount))+tabLink(linkTo('request',result.id),'Review as '+actor(v.to).name.split(' ')[0],v.to));
+    else await receipt(result,true);
+  });
+ });
+}
+function showRequest(ref){
+ const r=data.requests.find(x=>x.id===ref);
+ if(!r)return dialog('Find your request','<p>Choose the test profile named on this request. Check the link if the request is missing.</p>'+switchers(as));
+ const pay=r.to===as,p=r.status==='pending';
+ dialog('Payment request',pill(r.status)+details('Requested by',actor(r.from).name)+details('Payer',actor(r.to).name)+details('Amount',money(r.amount))+(r.note?details('Note',r.note):'')+
+ (p&&!pay?tabLink(linkTo('request',ref),'Review as '+actor(r.to).name.split(' ')[0],r.to):'')+
+ (p?btn(pay?'decline':'cancel',pay?'Decline request':'Cancel request',ref,'danger'):''),p&&pay?'Pay '+money(r.amount):'',async(_,key)=>{
+  await api('/api/requests/'+ref+'/pay',{},key);await success('Request paid',details('Paid to',actor(r.from).name)+details('Amount',money(r.amount)));
+ });
+}
+function endRequest(ref,action){
+ const txt=action==='cancel'?'Cancel':'Decline';
+ dialog(txt+' request?','<p>This closes the request. No balance will change.</p>',txt+' request',async(_,key)=>{
+  await api('/api/requests/'+ref+'/'+action,{},key);modal.close();nav('requests');toast('Request closed.');
+ });
+}
+function checkoutForm(){
+ dialog('Create checkout',field('Order reference','reference','required maxlength="64" pattern="[A-Za-z0-9_\\-]+"', 'ORDER-'+String(++counter).padStart(5,'0'))+
+ field('Description','description','maxlength="120" placeholder="Studio deposit"')+amountField()+'<small>Create a preview link for this tab only. It expires on reload.</small>','Create link',async(v,key)=>{
+  const p=await api('/api/payments',{reference:v.reference,description:v.description,amount:cents(v.value),currency:'XCD'},key);
+  modal.close();nav('pay/'+p.id);
+ });
+}
+async function payment(ref,seq=loading){
+ let p;try{p=await api('/api/payments/'+ref)}catch(err){return dialog('Checkout unavailable','<p>'+esc(err.message)+'</p>')}
+ if(seq!==loading)return;
+ const summary=details('Store','Island Studio')+details('Order',p.reference)+(p.description?details('Item',p.description):'')+details('Total',money(p.amount))+pill(p.status);
+ if(p.status!=='pending')return dialog('Order details',summary+(as==='island'&&p.status==='paid'?btn('refund','Refund full payment',ref):''));
+ if(as==='island')return dialog('Checkout link',summary+'<div class="copybox"><div><strong>This tab only</strong><code>#'+esc(p.checkout_url)+'</code></div></div><p class="hint">Choose a test buyer to open this checkout.</p>'+switchers('island'));
+ dialog('Pay Island Studio',summary+details('Paying as',data.me.name)+details('Available',money(data.me.balance))+'<small>Simulated wallet payment in XCD</small>','Pay '+money(p.amount),async(_,key)=>{
+   await api('/api/payments/'+ref+'/pay',{},key);await success('Payment complete',details('Store','Island Studio')+details('Order',p.reference)+details('Amount paid',money(p.amount)));
+ });
+}
+function refund(ref){
+ const p=data.payments.find(x=>x.id===ref);
+ dialog('Confirm refund',details('Order',p.reference)+details('Buyer',actor(p.payer).name)+details('Amount',money(p.amount))+'<p>Funds return to the original test wallet.</p>','Refund '+money(p.amount),async(_,key)=>{
+  await api('/api/payments/'+p.id+'/refund',{},key);await success('Refund complete',details('Returned to',actor(p.payer).name)+details('Amount',money(p.amount)));
+ });
+}
+
+const actions={
+ go:nav,refresh:()=>load(),switch:switchUser,send:ref=>compose(false,ref),ask:()=>compose(true),
+ receive:()=>dialog('Receive money','<p>Try your wallet link as another test profile, or request a specific amount.</p>'+details('Recipient',data.me.name)+tabLink(linkTo('send',as))+'<small>Preview links only work in this tab until you reload it.</small>'+btn('ask','Request an amount','','primary')),
+ request:ref=>nav('request/'+ref),cancel:ref=>endRequest(ref,'cancel'),decline:ref=>endRequest(ref,'decline'),
+ receipt:ref=>receipt(data.history.find(t=>t.id===ref)),create:checkoutForm,pay:ref=>nav('pay/'+ref),refund,
+ openTab:ref=>{const [role,route]=ref.split('|');if(role)as=role;return nav(route)},
+ merchant:async()=>{as='island';await nav('checkout');checkoutForm()},
+ close:()=>modal.close()
+};
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button[data-action]');if(!b||busy)return;
+ try{await actions[b.dataset.action](b.dataset.id)}catch(error){toast(error.message)}
+});
+load();</script>
+</body>
+</html>

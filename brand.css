@@ -22,3 +22,7 @@ button,a,input,select,textarea,[tabindex]:focus-visible{outline-offset:4px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.rebrand-tile{transition:none}}
 
 .product-photo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:15px 0}.product-photo-card{padding:10px;border:1px solid var(--line);border-radius:12px;min-width:0}.product-photo-card img{width:100%;aspect-ratio:1;object-fit:contain;background:#f5f7fa;border-radius:8px;display:block}.product-photo-card small{display:block;overflow-wrap:anywhere;margin:7px 0}.product-photo-card .quick{display:flex;flex-wrap:wrap;gap:4px}#product-photo-input{width:100%;padding:10px;border:1px dashed var(--line);border-radius:10px;margin:8px 0}
+
+
+/* Owner-approved original crest and Solva Pay lockup. */
+.brand-logo,.mini-logo img,.rebrand-mission img{background:#fff;border-radius:7px;object-fit:contain;filter:none}.brand-logo{width:58px;height:58px}.brand.footer-brand .brand-logo{width:58px;height:58px}.rebrand-mission img{width:92px;height:92px}.payment-brand{display:block;width:min(260px,75%);height:auto;margin:0 0 18px}.page#page-payments .eyebrow{color:#006f5c}.page#page-payments .btn.primary{background:#006f5c}.page#page-payments .btn.primary:hover{background:#005646}@media(max-width:760px){.brand-logo{width:46px;height:46px}.rebrand-mission img{width:68px;height:68px}}

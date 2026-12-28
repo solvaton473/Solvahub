@@ -1,6 +1,6 @@
 # SolvaHub — v0.4.0 Opportunity Connected (public preview)
 
-**By Solvaton Enterprises**  
+**Imagine. Build. Earn. Grow.**  
 Imagine. Build. Earn. Grow.  
 Think Locally. Build Globally.
 
@@ -35,8 +35,8 @@ All website assets must stay in the same folder as `index.html`. No build tools,
 | `solvaai.js` | Studio and floating assistant interactions |
 | `solvaai.css` | Studio and floating assistant styling |
 | `index.html` | Complete responsive website, CSS and JavaScript |
-| `solvahub-logo.webp` | Optimized crest used in the website header and footer |
-| `solvahub-logo.png` | Full-resolution reusable logo asset |
+| `solvahub-logo.webp` | Approved original crest, optimized for the website header and footer |
+| `solvahub-logo.png` | Reusable 512px website crest; full-resolution master is in the brand kit |
 | `favicon.ico` | Browser tab icon (ICO) |
 | `favicon-16.png`, `favicon-32.png` | PNG browser icons |
 | `apple-touch-icon.png` | Apple home-screen shortcut icon |
@@ -132,3 +132,7 @@ Auren is available only in signed-in Merchant mode; Sera is available only in Bu
 
 ### Humanoid assistant artwork update
 Auren and Sera now use optimized, transparent WebP renders based on the new humanoid character concepts. The floating buttons use CSS levitation animation, responsive size, and reduced-motion support; the existing interactive controls and role separation are unchanged. The images are rendered artwork, not new rigged 3D models. The original procedural 3D model and renderer scripts are preserved and are loaded if the new image fails. No paid AI or payment changes. Browser and account-mode acceptance testing still required.
+
+
+### Branding refresh · 28 December 2026
+The original royal blue/gold crest is the primary public brand, without a parent-company endorsement. Website, install icons, catalog, offline fallback and portfolio assets were refreshed. Solva Pay uses its approved teal/gold identity; its linked sandbox preview is offline-only and moves no real money. No authentication or checkout behavior was changed.
