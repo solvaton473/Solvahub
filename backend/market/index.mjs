@@ -21,13 +21,47 @@ export async function market(db,user,b,env,now=Date.now()){
  check(user.status===true);
  const sellerMode=user.prefs?.solvahubMode==='merchant';
  const sellers=(env.MARKET_SELLERS||'').split(',').map(x=>x.trim());
- const approved=sellers.includes(me);
+ const admin=!!env.MARKET_ADMIN_EMAIL&&user.emailVerification===true&&
+  user.email?.toLowerCase()===env.MARKET_ADMIN_EMAIL.toLowerCase();
  const {action,table}=b;
  const read=async key=>{
   const row=await db.get(ledger,key);
   return row&&{...JSON.parse(row.payload),buyer:row.buyer,seller:row.seller,key:row.$id,date:row.$createdAt};
  };
  const add=(key,topic,seller,buyer,payload)=>db.add(ledger,key,{topic,seller,buyer,payload:JSON.stringify(payload)});
+ const applicationKey=uid=>digest('seller-application:'+id(uid));
+ const allowed=async uid=>{
+  const record=await read(applicationKey(uid));
+  return record?record.state==='approved':sellers.includes(uid);
+ };
+ if(action==='access'||action==='apply'){
+  const key=applicationKey(me);
+  let entry=await read(key);
+  if(action==='apply'){
+   check(sellerMode&&user.emailVerification===true,'Sign in with a verified email and switch to Merchant mode.');
+   check(!entry&&!sellers.includes(me),'An application already exists.');
+   check(typeof b.name==='string'&&b.name.trim()&&b.name.length<=150,'Enter a business or professional name.');
+   await add(key,'application',me,'',{name:b.name.trim(),email:user.email,state:'pending'});
+   entry=await read(key);
+  }
+  return {admin,state:entry?.state||(sellers.includes(me)?'approved':'unregistered')};
+ }
+ if(action==='applications'){
+  check(admin);
+  const rows=await db.list({topic:'application'},b.cursor&&id(b.cursor));
+  return {items:rows.map(r=>{
+   const {name,email,state}=JSON.parse(r.payload);
+   return {name,email,state,uid:r.seller,date:r.$createdAt};
+  }),cursor:rows.length===25?rows.at(-1).$id:null};
+ }
+ if(action==='review'){
+  check(admin&&me!==b.uid&&['approved','declined','suspended'].includes(b.state));
+  const key=applicationKey(b.uid),entry=await read(key);
+  check(entry&&entry.seller===b.uid&&entry.state===b.previous,'Refresh the application before reviewing.');
+  const {name,email}=entry;
+  await db.save(ledger,key,{payload:JSON.stringify({name,email,state:b.state,reviewer:me,reviewed:new Date(now).toISOString()})});
+  return {state:b.state};
+ }
  const binding=(t,k)=>digest('owner:'+t+':'+id(k));
  async function draft(t,k){
   const r=await db.get(t,id(k));
@@ -36,7 +70,7 @@ export async function market(db,user,b,env,now=Date.now()){
  }
  async function publicRow(t,k){
   const row=await db.get(types[t],id(k)),pin=await read(binding(t,k));
-  check(row&&pin&&sellers.includes(pin.seller)&&row.$updatedAt===pin.version,'Listing unavailable. Ask the owner to republish.');
+  check(row&&pin&&(await allowed(pin.seller))&&row.$updatedAt===pin.version,'Listing unavailable. Ask the owner to republish.');
   if(t==='service_provider_drafts'){
    const source=await db.get(t,k);
    check(source?.publicationConsent==='yes'&&source.$updatedAt===pin.sourceVersion,'Provider listing needs review');
@@ -51,7 +85,7 @@ export async function market(db,user,b,env,now=Date.now()){
    await db.remove(types[table],key);
    return {message:'Listing withdrawn'};
   }
-  check(sellerMode&&approved,'Merchant approval required. Contact SolvaHub with your account details.');
+  check(sellerMode&&(await allowed(me)),'Request seller approval in SolvaBusiness first.');
   const r=await draft(table,key);
   if(!old){
    check(!await db.get(types[table],key),'Existing listing requires admin review');
@@ -132,7 +166,7 @@ export async function market(db,user,b,env,now=Date.now()){
  check(o.method==='cash');
  if(action==='cancel'||action==='confirm'){
   check(!decision,'Refresh this order first');
-  if(action==='confirm')check(selling&&sellerMode&&approved&&b.received===true);
+  if(action==='confirm')check(selling&&sellerMode&&(await allowed(me))&&b.received===true);
   await add(paidKey,'decision',raw.seller,raw.buyer,{state:action==='cancel'?'cancelled':'paid'});
   return {};
  }

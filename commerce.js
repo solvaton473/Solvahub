@@ -21,7 +21,7 @@ async function open(table='merchants'){
  const root=document.getElementById('commerce-root');
  const active=()=>generation===g&&root.isConnected&&!!auth()?.isMerchant();
  const nav=node('div');nav.className='quick';for(const [key,value] of Object.entries(schemas))nav.append(button(value.title,()=>open(key)));
- nav.append(button('Sales & inquiries',()=>SolvaMarket.inbox(true)));root.append(nav,node('p','Save your business, then a storefront and its products. Approved merchants can publish saved listings. Publish the store first. Withdraw public listings before deleting drafts.'));
+ nav.prepend(button('Seller approval',()=>SolvaMarket.access()));nav.append(button('Sales & inquiries',()=>SolvaMarket.inbox(true)));root.append(nav,node('p','Save your business, then a storefront and its products. Approved merchants can publish saved listings. Publish the store first. Withdraw public listings before deleting drafts.'));
  if(table==='service_provider_drafts')root.append(node('p','Use public business contact details. Save with consent, then publish after approval. Withdraw before changing consent.'));
  const status=node('p','Loading…');status.setAttribute('role','status');root.append(status);
  try{

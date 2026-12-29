@@ -110,7 +110,52 @@ async function thread(id,cursor){
   root.append(button('Send reply',async()=>{await run('message',{text:reply.value});if(root.isConnected)await reload()}));
  }catch(e){root.append(el('p',e.message))}
 }
-window.SolvaMarket={publish,withdraw,start,inbox};
+async function access(){
+ const root=panel('Seller approval');if(!root)return;
+ const r=await call({action:'access'});
+ root.append(el('h3','Seller status · '+r.state));
+ if(r.state==='unregistered'){
+  root.append(el('p','Apply to publish stores, products and services. Your verified account email and business name will be shared with the administrator.'));
+  const name=field(root,'Business or professional name','text');name.maxLength=150;
+  root.append(button('Request approval',async()=>{
+   await call({action:'apply',name:name.value});
+   if(root.isConnected)await access();
+  }));
+ }
+ if(r.state==='approved')root.append(el('p','You can publish saved listings and confirm in-person cash payments.'));
+ if(r.state==='pending')root.append(el('p','SolvaHub is reviewing your request. You can save drafts while you wait.'));
+ if(r.admin)root.append(button('Review seller applications',()=>review()));
+}
+async function review(cursor){
+ const root=panel('Admin · Seller applications');if(!root)return;
+ const r=await call({action:'applications',cursor});
+ root.append(button('Refresh list',()=>review()),el('p','Approval permits public listings and cash confirmations. Suspension stops new orders and confirmations. Withdraw existing listings separately.'));
+ if(!r.items.length)root.append(el('p','No applications yet.'));
+ for(const item of r.items){
+  const row=el('section');row.className='record';
+  row.append(el('h3',item.name),el('p',item.email+' · '+item.state),el('small',item.uid+' · '+date(item.date)));
+  const actions=el('div');actions.className='quick';
+  const choices=item.state==='approved'?[['Suspend','suspended']]:[['Approve','approved'],...(item.state==='pending'?[['Decline','declined']]:[])];
+  for(const [label,state] of choices)actions.append(button(label,async()=>{
+   if(!confirm(label+' seller access for '+item.email+'?'))return;
+   await call({action:'review',uid:item.uid,state,previous:item.state});
+   if(root.isConnected)await review(cursor);
+  }));
+  row.append(actions);root.append(row);
+ }
+ if(r.cursor)root.append(button('Older applications',()=>review(r.cursor)));
+}
+const adminButton=document.getElementById('market-admin');
+let session=0;
+async function checkAdmin(){
+ const version=++session;adminButton.hidden=true;
+ if(!SolvaAuth.getDisplayName())return;
+ try{const r=await call({action:'access'});if(session===version)adminButton.hidden=!r.admin}catch{}
+}
+adminButton.onclick=async()=>{try{await review()}catch(e){alert(e.message)}};
+window.addEventListener('solva:account-changed',checkAdmin);
+checkAdmin();
+window.SolvaMarket={access,publish,withdraw,start,inbox};
 document.getElementById('service-inbox').onclick=()=>inbox(SolvaAuth.isMerchant());
 document.getElementById('market-inbox').onclick=()=>inbox();
 window.addEventListener('solva:account-changed',()=>{if(document.getElementById('market-panel'))window.closeModal()});
