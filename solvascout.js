@@ -20,7 +20,10 @@ async function load(force=false){
  return data={stores,products,limited:s.limited||p.limited};
  }).finally(()=>{loading=null});return loading;
 }
-function card(p){const n=node('article');n.className='scout-product';const kind=node('span',p.kind||'Product');kind.className='pill';const a=node('a','Visit store');a.href=link(p.store);const cost=node('div',price(p));cost.className='scout-price';n.append(kind,node('h3',p.name),node('p',p.store.name),node('p',p.description||''),cost,a);return n}
+function card(p){const n=node('article');n.className='scout-product';const kind=node('span',p.kind||'Product');kind.className='pill';const a=node('a','Visit store');a.href=link(p.store);const cost=node('div',price(p));cost.className='scout-price';n.append(kind,node('h3',p.name),node('p',p.store.name),node('p',p.description||''),cost,a);
+ if(p.priceMinor>0&&p.kind!=='membership'){
+ const cash=node('button','Pay cash in person');cash.type='button';cash.className='btn primary small';cash.onclick=()=>SolvaMarket.start('products',p);n.append(cash)}
+ return n}
 function storeCard(s){const n=node('article');n.className='scout-product';const a=node('a','Explore store →');a.href=link(s);n.append(node('h3',s.name),node('p',s.description||''),a);return n}
 function match(p,q){return !q||normalized([p.name,p.description,p.store.name,p.kind].join(' ')).includes(normalized(q))}
 async function render(){
@@ -29,6 +32,8 @@ async function render(){
  try{const d=await load();if(g!==generation)return;const q=$('scout-search').value.trim(),kind=$('scout-kind').value,currency=$('scout-currency').value,sort=$('scout-sort').value;
  let items=d.products.filter(p=>match(p,q)&&(kind==='all'||p.kind===kind)&&(currency==='all'||p.currency===currency));
  if(sort==='price')items.sort((a,b)=>a.currency.localeCompare(b.currency)||a.priceMinor-b.priceMinor);
+ const target=new URLSearchParams(location.search).get('product');
+ if(target)items.sort((a,b)=>Number(b.$id===target)-Number(a.$id===target));
  grid.replaceChildren(...items.map(card));stores.replaceChildren(...d.stores.filter(s=>!q||normalized(s.name+' '+(s.description||'')).includes(normalized(q))).map(storeCard));
  status.textContent=items.length?items.length+' published product(s).'+(currency==='all'&&sort==='price'?' Prices sorted within each currency.':''):'No matching published products. New listings will appear after approval.';
  if(d.limited)status.textContent+=' Showing up to 500 records per catalog table.';

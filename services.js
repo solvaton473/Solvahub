@@ -21,6 +21,7 @@ function card(p){
  if(typeof p.phone==='string'&&/^\+?[\d ()-]+$/.test(p.phone)&&p.phone.replace(/\D/g,'').length>=7&&p.phone.replace(/\D/g,'').length<=15){const a=node('a','Call provider');a.className='btn primary small';a.href='tel:'+p.phone.replace(/[ ()-]/g,'');actions.append(a)}
  if(typeof p.contactEmail==='string'&&/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(p.contactEmail)){const a=node('a','Request a quote');a.className='btn outline small';a.href='mailto:'+encodeURIComponent(p.contactEmail)+'?subject='+encodeURIComponent('SolvaHub service inquiry');actions.append(a)}
  if(!actions.children.length)actions.append(node('p','No valid public contact supplied.'));
+ const chat=node('button','Message provider');chat.type='button';chat.className='btn outline small';chat.onclick=()=>SolvaMarket.start('service_provider_drafts',p);actions.append(chat);
  art.append(actions,node('small','Published listing · credentials not independently verified'));return art
 }
 function render(){

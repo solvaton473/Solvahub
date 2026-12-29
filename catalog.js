@@ -11,7 +11,7 @@ async function main(){
  const stores=await list('public_storefronts',slug?[{method:'equal',attribute:'slug',values:[slug]}]:[]);
  if(slug){const store=stores[0];if(!store){status.textContent='Store not published or not found.';return}title.textContent=store.name;status.textContent=store.description||'Published storefront';
   const products=await list('public_products',[{method:'equal',attribute:'storefrontId',values:[store.$id]}]);
-  for(const product of products){const card=node('article');card.append(node('h2',product.name),node('p',product.description||''),node('strong',product.currency+' '+(product.priceMinor/100).toFixed(2)));items.append(card)}
+  for(const product of products){const card=node('article');card.append(node('h2',product.name),node('p',product.description||''),node('strong',product.currency+' '+(product.priceMinor/100).toFixed(2)));const a=node('a','Find in marketplace →');a.href='./?product='+encodeURIComponent(product.$id)+'#marketplace';card.append(node('p'),a);items.append(card)}
   if(!products.length)items.append(node('p','No published products.'));
   if(store.contactEmail&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(store.contactEmail)){const a=node('a','Contact this business');a.href='mailto:'+encodeURIComponent(store.contactEmail);items.after(a)}
  }else{for(const store of stores){const card=node('article'),a=node('a',store.name);a.href='?store='+encodeURIComponent(store.slug);card.append(a,node('p',store.description||''));items.append(card)}status.textContent=stores.length?'Explore published stores.':'No storefronts have been published yet.'}

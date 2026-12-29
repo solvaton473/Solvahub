@@ -1,3 +1,7 @@
+## Marketplace release candidate
+
+See [Cash orders, listings and messages](MARKET.md) for setup, controls, tests and rollout. The preview notes below describe the previous release.
+
 # SolvaHub — v0.4.0 Opportunity Connected (public preview)
 
 **Imagine. Build. Earn. Grow.**  

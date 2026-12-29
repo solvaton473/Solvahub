@@ -3,7 +3,7 @@
 const schemas={
  service_provider_drafts:{title:'Service provider listings',fields:[['businessName','Business or professional name','text',150],['trade','Trade or specialty','select',["Plumbing","Electrical","Carpentry","Masonry and construction","Painting","AC and refrigeration","Appliance repair","Cleaning","Landscaping","Mechanics and automotive","IT and networking","Other"]],['area','Primary service area','select',["St. George","St. David","St. Andrew","St. Patrick","St. Mark","St. John","Carriacou","Petite Martinique","Islandwide"]],['description','Services offered, qualifications and hours (do not include sensitive information)','textarea',2000],['contactEmail','Public business email (optional)','email',254,true],['phone','Public business telephone (optional)','tel',30,true],['pricingNote','Pricing information (optional; e.g. quote on request)','text',150,true],['publicationConsent','Allow these business details to be published after admin review','select',['no','yes']]]},
  merchants:{title:'Business registration',fields:[['businessName','Business name','text',150],['country','Country','text',100],['category','Category','text',100,true],['description','Description','textarea',4000,true],['contactEmail','Business email','email',254,true]]},
- storefronts:{title:'Storefronts',fields:[['merchantId','Business','parent','merchants'],['name','Store name','text',150],['slug','URL slug (draft)','text',80],['description','Description','textarea',4000,true],['theme','Theme','select',['navy','gold','light']]]},
+ storefronts:{title:'Storefronts',fields:[['merchantId','Business','parent','merchants'],['name','Store name','text',150],['slug','Store URL slug (lowercase words with hyphens)','text',80],['description','Description','textarea',4000,true],['theme','Theme','select',['navy','gold','light']]]},
  products:{title:'Products',fields:[['storefrontId','Storefront','parent','storefronts'],['name','Product name','text',150],['description','Description','textarea',4000,true],['kind','Product type','select',['digital','service','physical','membership']],['currency','Currency','select',['XCD','USD']],['price','Price','text',10]]},
  support_tickets:{title:'Support and inquiries',fields:[['subject','Subject','text',150],['message','Message','textarea',4000],['category','Category','select',['support','product','account','report']]]},
  conversations:{title:'Auren conversation titles',fields:[['title','Title','text',150]]},
@@ -21,8 +21,8 @@ async function open(table='merchants'){
  const root=document.getElementById('commerce-root');
  const active=()=>generation===g&&root.isConnected&&!!auth()?.isMerchant();
  const nav=node('div');nav.className='quick';for(const [key,value] of Object.entries(schemas))nav.append(button(value.title,()=>open(key)));
- root.append(nav,node('p','Cloud drafts only. Store publishing, payment processing, support delivery and live AI are not enabled.'));
- if(table==='service_provider_drafts')root.append(node('p','Only use business contact details you consent to make public. At least one contact is required. Save a private listing; choosing yes permits later admin review and publication, but does not publish it now. Contact SolvaHub to request review or withdrawal. No booking or qualification verification is provided.'));
+ nav.append(button('Sales & inquiries',()=>SolvaMarket.inbox(true)));root.append(nav,node('p','Save your business, then a storefront and its products. Approved merchants can publish saved listings. Publish the store first. Withdraw public listings before deleting drafts.'));
+ if(table==='service_provider_drafts')root.append(node('p','Use public business contact details. Save with consent, then publish after approval. Withdraw before changing consent.'));
  const status=node('p','Loading…');status.setAttribute('role','status');root.append(status);
  try{
  const rows=await auth().commerce(table,'list');if(!active())return;
@@ -51,8 +51,11 @@ async function open(table='merchants'){
  if(table==='service_provider_drafts')label.append(node('p',r.trade+' · '+r.area+' · Publication consent: '+r.publicationConsent));
  label.append(node('p',r.priceMinor!==undefined?r.currency+' '+(r.priceMinor/100).toFixed(2):r.body||r.description||r.message||'Private record'));item.append(label);
  if(schema.fields.length){const controls=node('div');controls.className='quick';controls.append(button('Edit',()=>{editing=r.$id;for(const [key,input] of Object.entries(fields))input.value=key==='price'?(r.priceMinor/100).toFixed(2):r[key]??'';status.textContent='Editing private record';Object.values(fields)[0]?.focus()}));
+ if(['storefronts','products','service_provider_drafts'].includes(table)){
+  controls.append(button('Publish',()=>SolvaMarket.publish(table,r)),button('Withdraw',()=>SolvaMarket.withdraw(table,r)));
+ }
  if(table==='products')controls.append(button('Product photos',()=>window.SolvaProductPhotos?.open(r.$id)));
- if(!['merchants','storefronts'].includes(table))controls.append(button('Delete',async()=>{if(!confirm('Delete this private record?'))return;try{await auth().commerce(table,'delete',{id:r.$id});if(active())await open(table)}catch{if(active())status.textContent='Delete could not be confirmed.'}}));
+ if(!['merchants','storefronts'].includes(table))controls.append(button('Delete',async()=>{if(!confirm('Delete this draft and withdraw any matching public listing?'))return;try{await auth().commerce(table,'delete',{id:r.$id});if(active())await open(table)}catch{if(active())status.textContent='Delete could not be confirmed.'}}));
  item.append(controls)}list.append(item)
  }
  status.textContent=rows.length+' record(s) loaded.';

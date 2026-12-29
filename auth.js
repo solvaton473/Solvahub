@@ -173,6 +173,15 @@ async function commerce(table,operation,input={}){
   const rowId=input.id;if(!safeFileId(rowId))throw Error('Invalid record');
   const row=await service.getRow({...location,rowId});if(!owned(row,id))throw Error('Access denied');assertAccount();
   if(operation==='delete'&&['merchants','storefronts'].includes(table))throw Error('Parent deletion requires backend reconciliation');
+  // Avoid leaving a live product or a provider's contact information after removing a draft.
+  if((operation==='delete'&&table==='products')||(table==='service_provider_drafts'&&(operation==='delete'||data.publicationConsent!=='yes'))){
+   const publicId=table==='products'?'public_products':'public_service_providers';
+   let published;
+   try{published=await service.getRow({...location,tableId:publicId,rowId})}catch(e){if(e.code!==404)throw e}
+   assertAccount();
+   if(published)await market({action:'withdraw',table,id:rowId});
+   assertAccount();
+  }
   const result=operation==='update'?await service.updateRow({...location,rowId,data}):await service.deleteRow({...location,rowId});assertAccount();return result
  }
  throw Error('Unsupported operation')
@@ -187,7 +196,20 @@ async function productPhotoContext(productId){
  if(user?.$id!==id||!isMerchant())throw Error('Account changed');
  return {accountId:id,productId,plan,limit:{starter:3,essential:5,professional:7,enterprise:10}[plan]};
 }
-window.SolvaAuth={open,refresh,productPhotoContext,getDisplayName:()=>user?displayName():null,isMerchant,isChecked:()=>checked,getMode:mode,getEntitlement,canScout,canSolvaAI,workspace,commerce};
+async function market(data){
+ const id=user?.$id;
+ if(!id||!checked||busy)throw Error('Sign in first');
+ let result;
+ try{
+  const execution=await new Appwrite.Functions(client).createExecution({functionId:'solva-market',body:JSON.stringify(data),async:false,method:'POST',headers:{'content-type':'application/json'}});
+  result=JSON.parse(execution.responseBody);
+  if(!result||execution.responseStatusCode>=400&&!result.error)throw Error();
+ }catch{throw Error('Marketplace unavailable. Check your inbox before retrying.')}
+ if(user?.$id!==id||!checked)throw Error('Account changed');
+ if(result.error)throw Error(result.error);
+ return result;
+}
+window.SolvaAuth={market,open,refresh,productPhotoContext,getDisplayName:()=>user?displayName():null,isMerchant,isChecked:()=>checked,getMode:mode,getEntitlement,canScout,canSolvaAI,workspace,commerce};
 const params=new URL(location.href);
 if(params.searchParams.get('auth')==='success'){const modeError=params.searchParams.has('modeError');params.searchParams.delete('modeError');params.searchParams.delete('auth');history.replaceState(null,'',params.pathname+params.search+params.hash);refresh().then(()=>{open();if(user){message(modeError?'Signed in. Your mode preference could not be saved; choose a mode in your account.':'Signed in successfully.')}else{message('Sign-in could not be verified. Please try again.')}})}else refresh();
 })();
