@@ -330,20 +330,25 @@ export async function market(db,user,b,env,now=Date.now()){
   return {};
  }
  check(o.method==='cash');
+ const codeAt=(date,epoch)=>createHmac('sha256',env.MARKET_SECRET).update(JSON.stringify([key,raw.buyer,date,epoch])).digest('hex').slice(0,20).toUpperCase();
+ const display=(date,epoch)=>({code:codeAt(date,epoch).match(/.{4}/g).join('-'),expires:Date.parse(date)+(epoch+1)*86400000});
  if(action==='cancel'||action==='confirm'){
   check(!decision,'Refresh this order first');
   if(action==='confirm')check(selling&&sellerMode&&(await allowed(me))&&b.received===true);
-  await add(paidKey,'decision',raw.seller,raw.buyer,{state:action==='cancel'?'cancelled':'paid'});
+  const issue=action==='confirm'&&digital&&b.showCode===true;
+  if(issue)check(env.MARKET_SECRET?.length>=32);
+  const recorded=await add(paidKey,'decision',raw.seller,raw.buyer,{state:action==='cancel'?'cancelled':'paid'});
+  if(issue&&recorded?.$createdAt)return display(recorded.$createdAt,0);
   return {};
  }
  check(!received&&paid&&digital&&!grant&&env.MARKET_SECRET?.length>=32);
  // A recoverable, order-specific code rotates at each 24-hour anniversary of payment.
  const epoch=Math.floor((now-Date.parse(decision.date))/86400000);
  check(Number.isSafeInteger(epoch)&&epoch>=0);
- const code=createHmac('sha256',env.MARKET_SECRET).update(JSON.stringify([key,raw.buyer,decision.date,epoch])).digest('hex').slice(0,20).toUpperCase();
+ const code=codeAt(decision.date,epoch);
  if(action==='code'){
   check(selling&&sellerMode);
-  return {code:code.match(/.{4}/g).join('-'),expires:Date.parse(decision.date)+(epoch+1)*86400000};
+  return display(decision.date,epoch);
  }
  check(action==='redeem'&&!selling);
  const input=String(b.code||'').replace(/[-\s]/g,'').toUpperCase();

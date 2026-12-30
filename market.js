@@ -188,7 +188,7 @@ async function inbox(sales=false,cursor){
   if(r.cursor)root.append(button('Older entries',()=>inbox(sales,r.cursor)));
  }catch(e){status.textContent=e.message}
 }
-async function thread(id,cursor){
+async function thread(id,cursor,firstCode){
  const root=panel('Conversation · #'+id.slice(-8));if(!root)return;
  const run=(action,data)=>call({action,id,...data});
  const reload=()=>thread(id);
@@ -202,8 +202,8 @@ async function thread(id,cursor){
    root.append(el('p',amount(r)+' · Cash in person · '+r.state+(r.paidAt?' · Received '+date(r.paidAt):'')));
    if(r.state==='pending'){
     if(r.selling)root.append(button('Confirm cash received',async()=>{
-     if(confirm('Have you received '+amount(r)+' in cash for #'+id.slice(-8)+'? This marks it paid.')){
-      await run('confirm',{received:true});if(root.isConnected)await reload();
+     if(confirm('Have you received '+amount(r)+' in cash for #'+id.slice(-8)+'? This marks it paid.'+(r.kind==='digital'?' The private buyer code will appear on this screen.':'' ))){
+      const result=await run('confirm',{received:true,showCode:r.kind==='digital'});if(root.isConnected)await thread(id,undefined,result);
      }
     }));
     root.append(button('Cancel order',async()=>{if(confirm('Cancel this unpaid order?')){await run('cancel');if(root.isConnected)await reload()}}));
@@ -211,8 +211,10 @@ async function thread(id,cursor){
    if(r.state==='paid'&&r.kind==='digital'){
     if(r.selling){
      const output=el('p');output.setAttribute('role','status');
+     const show=x=>{output.textContent=x.code+' · Valid until '+date(x.expires)+'. Give this privately to the buyer. Open again after expiry for a fresh code.'};
+     if(firstCode?.code)show(firstCode);
      root.append(button('Show access code',async()=>{
-      const x=await run('code');output.textContent=x.code+' · Valid until '+date(x.expires)+'. Give this privately to the buyer. Open again after expiry for a fresh code.';
+      show(await run('code'));
      }),output);
     }else{
      const code=field(root,'Access code from seller','text');

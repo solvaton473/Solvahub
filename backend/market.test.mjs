@@ -100,7 +100,10 @@ test('marketplace UI drives one cash sale from request to unlocked purchase',asy
  await click('View');
  assert(!root.all().some(n=>n.textContent==='Confirm cash received'));
  who='owner';await ui.inbox(true);await click('View');
- await click('Confirm cash received');await click('Show access code');
+ await click('Confirm cash received');
+ const initial=find(n=>n.textContent?.includes('Valid until')).textContent;
+ await click('Show access code');
+ assert.equal(find(n=>n.textContent?.includes('Valid until')).textContent,initial);
  const code=find(n=>n.textContent?.includes('Valid until')).textContent.split(' ')[0];
  who='buyer';await ui.inbox();await click('View');
  find(n=>n.tag==='input').value=code;
@@ -214,4 +217,17 @@ test('quarantine requires verified administration and a valid signature for this
  assert(!sealed.includes(file.toString('base64')));
  await assert.rejects(admin({action:'scanResult',asset,time:start,result:'clean',signature:'bad'}),/signature/);
  assert.equal((await status()).result,'pending');
+});
+
+test('only the successful digital seller confirmation can include an initial code',async()=>{
+ const {call,order}=setup(),o=await order(),request={...o,received:true,showCode:true};
+ for(const id of ['second','buyer'])await assert.rejects(call(id,'confirm',request));
+ const {code}=await call('owner','confirm',request);
+ assert(code);await assert.rejects(call('owner','confirm',request));
+ for(let j=0;j<12;j++)assert.equal((await call('owner','code',o)).code,code);
+ await assert.rejects(call('owner','code',o),/Too many/);
+ await call('buyer','redeem',{...o,code});
+ await assert.rejects(call('buyer','redeem',{...o,code}));
+ const p=setup(),po=await p.order('physical');
+ assert.equal((await p.call('owner','confirm',{...po,received:true,showCode:true})).code,undefined);
 });
