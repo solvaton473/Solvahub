@@ -20,17 +20,89 @@ const amount=p=>p.currency?p.currency+' '+(p.priceMinor/100).toFixed(2):'Service
 const date=d=>new Date(d).toLocaleString();
 function field(root,label,type){
  const group=el('div'),l=el('label',label),input=el(type?'input':'textarea');
- group.className='formgroup';input.maxLength=type==='url'?1500:600;
+ group.className='formgroup';if(type!=='file')input.maxLength=type==='url'?1500:600;
  input.autocomplete='off';if(type)input.type=type;
  input.id='market-field-'+root.querySelectorAll('input,textarea').length;
  l.htmlFor=input.id;group.append(l,input);root.append(group);return input;
 }
+async function upload(file,id,progress){
+ if(!file)throw Error('Select the file to deliver.');
+ const ext=file.name.split('.').pop().toLowerCase();
+ const {asset,parts,chunkSize}=await call({action:'upload',id,ext,size:file.size});
+ for(let index=0;index<parts;index++){
+  if(!progress.isConnected)throw Error('Upload interrupted');
+  progress.textContent='Uploading part '+(index+1)+' of '+parts;
+  const bytes=new Uint8Array(await file.slice(index*chunkSize,(index+1)*chunkSize).arrayBuffer());
+  let binary='';
+  for(let n=0;n<bytes.length;n+=8192)binary+=String.fromCharCode(...bytes.subarray(n,n+8192));
+  await call({action:'put',asset,index,data:btoa(binary)});
+ }
+ progress.textContent='Uploaded. Publishing…';return asset;
+}
+function purchase(root,r,run,reload,id){
+ if(r.file){
+  const progress=el('p');progress.setAttribute('role','status');
+  root.append(el('p','Seller file · '+r.file.ext.toUpperCase()+' · '+Math.ceil(r.file.size/1024)+' KiB. Scan downloads before opening.'),
+   button('Download purchase',async()=>{
+    const parts=[];
+    for(let index=0;index<r.file.parts;index++){
+     if(!root.isConnected)return;
+     progress.textContent='Downloading part '+(index+1)+' of '+r.file.parts;
+     const {data}=await run('download',{index});
+     parts.push(Uint8Array.from(atob(data),c=>c.charCodeAt(0)));
+    }
+    if(!root.isConnected)return;
+    const blob=new Blob(parts,{type:'application/octet-stream'});
+    if(blob.size!==r.file.size)throw Error('Incomplete file. Retry download.');
+    const a=el('a','Save file');a.href=URL.createObjectURL(blob);
+    a.download='SolvaHub-'+id.slice(-8)+'.'+r.file.ext;
+    root.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+    progress.textContent='Download prepared.';
+   }),progress);
+ }
+ if(!r.paidAt)return;
+ function step(label,value,question){
+  root.append(button(label,async()=>{
+   if(confirm(question+' · '+amount(r)+' · #'+id.slice(-8))){
+    await run('refund',{step:value,confirmed:true});if(root.isConnected)await reload();
+   }
+  }));
+ }
+ if(r.refund==='refunded'){root.append(el('p','Full cash refund confirmed on '+date(r.refundAt)+'. Digital access has ended.'));return}
+ if(r.refund)root.append(el('p','Full cash refund · '+r.refund+'. Arrange repayment in person. SolvaHub does not transfer funds.'));
+ if(!r.selling&&!r.refund)step('Request full refund','requested','Ask the seller to return the full cash payment?');
+ if(r.selling&&r.refund&&!r.cashReturned)step('Record cash returned','returned','Have you physically returned the full amount to the buyer?');
+ if(!r.selling&&r.cashReturned)step('Confirm refund received','received','Have you received the full cash refund? This ends digital access permanently.');
+ if(!r.selling&&r.refund&&r.refund!=='disputed')step('Dispute missing refund','disputed','Send the missing refund to SolvaHub for review?');
+}
+async function reports(cursor){
+ const root=panel('Admin · Safety & refunds');if(!root)return;
+ const r=await call({action:'reports',cursor});
+ root.append(button('Seller applications',()=>review()),el('p','Review reports before acting. Restrictions stop new sales, messages and uploads. Refunds remain available. Resolving a report never confirms a cash payment.'));
+ if(!r.items.length)root.append(el('p','No reports.'));
+ for(const p of r.items){
+  const row=el('section');row.className='record';
+  row.append(el('h3',p.category+' · '+(p.resolved?'Resolved':'Open')),el('p',p.product+' · #'+p.order.slice(-8)+' · '+amount(p)),el('p',p.reason),el('small',date(p.date)+' · Reporter '+p.reporter+' · Reported account '+p.subject));
+  const actions=el('div');
+  for(const mode of [p.restricted?'restore':'restrict',...(!p.resolved?['resolve']:[])]){
+   const label={restrict:'Restrict account',restore:'Restore account',resolve:'Resolve report'}[mode];
+   actions.append(button(label,async()=>{
+    if(!confirm(label+' for '+p.subject+'?'))return;
+    await call({action:'moderate',mode,id:p.key});if(root.isConnected)await reports(cursor);
+   }));
+  }
+  row.append(actions);root.append(row);
+ }
+ if(r.cursor)root.append(button('Older reports',()=>reports(r.cursor)));
+}
 function publish(table,p){
  const root=panel('Publish · '+(p.name||p.businessName));if(!root)return;
  root.append(el('p',table==='service_provider_drafts'?'Your service details, phone and email will be public. Save consent first.':'Publish your saved listing. Store descriptions and product details will be public.'));
- const link=p.kind==='digital'?field(root,'Private HTTPS link to your book, PDF or class. Use a host with access controls. Never put it in the description.','url'):null;
+ const file=p.kind==='digital'?field(root,'Protected file · PDF, EPUB, MP3 or MP4 · up to 12 MiB','file'):null;
+ if(file)file.accept='.pdf,.epub,.mp3,.mp4';
+ const progress=el('p');progress.setAttribute('role','status');root.append(progress);
  root.append(button('Publish listing',async()=>{
-  const r=await call({action:'publish',table,id:p.$id,link:link?.value.trim()});
+  const r=await call({action:'publish',table,id:p.$id,asset:file?await upload(file.files[0],p.$id,progress):undefined});
   root.replaceChildren(el('p',r.message),button('Back',()=>SolvaCommerce.open(table)));
  }));
 }
@@ -98,6 +170,7 @@ async function thread(id,cursor){
      root.append(button('Unlock purchase',async()=>{await run('redeem',{code:code.value});if(root.isConnected)await reload()}));
     }
    }
+   purchase(root,r,run,reload,id);
    if(r.link){
     const a=el('a','Open digital purchase ↗');a.href=r.link;a.target='_blank';a.rel='noopener noreferrer';a.className='btn primary';
     root.append(el('p','External delivery by '+new URL(r.link).hostname),a);
@@ -106,6 +179,13 @@ async function thread(id,cursor){
   root.append(el('h3','Messages'),el('p','Customer · '+date(r.date)),el('p',r.note));
   if(r.cursor)root.append(button('Earlier messages',()=>thread(id,r.cursor)));
   for(const m of r.messages)root.append(el('strong',(m.selling?'Seller':'Customer')+' · '+date(m.date)),el('p',m.text));
+  root.append(button(r.blocked?'Unblock account':'Block account',async()=>{
+   await run(r.blocked?'unblock':'block');if(root.isConnected)await reload();
+  }),button('Report abuse',async()=>{
+   const reason=prompt('Describe the problem for SolvaHub. Leave out passwords and payment details.');
+   if(reason?.trim()){await run('report',{reason});alert('Report sent to SolvaHub.')}
+  }));
+  if(r.blocked)return;
   const reply=field(root,'Reply · 600 characters max');
   root.append(button('Send reply',async()=>{await run('message',{text:reply.value});if(root.isConnected)await reload()}));
  }catch(e){root.append(el('p',e.message))}
@@ -129,7 +209,7 @@ async function access(){
 async function review(cursor){
  const root=panel('Admin · Seller applications');if(!root)return;
  const r=await call({action:'applications',cursor});
- root.append(button('Refresh list',()=>review()),el('p','Approval permits public listings and cash confirmations. Suspension stops new orders and confirmations. Withdraw existing listings separately.'));
+ root.append(button('Safety & refunds',()=>reports()),button('Refresh list',()=>review()),el('p','Approval permits public listings and cash confirmations. Suspension stops new orders and confirmations. Withdraw existing listings separately.'));
  if(!r.items.length)root.append(el('p','No applications yet.'));
  for(const item of r.items){
   const row=el('section');row.className='record';

@@ -1,4 +1,4 @@
-import {createHash,createHmac,timingSafeEqual,randomUUID} from 'node:crypto';
+import {createHash,createHmac,timingSafeEqual,randomUUID,randomBytes,createCipheriv,createDecipheriv} from 'node:crypto';
 const digest=s=>createHash('sha256').update(s).digest('hex').slice(0,36);
 const check=(ok,message='Unavailable or access denied')=>{
  if(!ok)throw Object.assign(Error(message),{safe:true});
@@ -34,6 +34,74 @@ export async function market(db,user,b,env,now=Date.now()){
   const record=await read(applicationKey(uid));
   return record?record.state==='approved':sellers.includes(uid);
  };
+ const limits={start:[8,600],message:[24,60],report:[6,3600],redeem:[8,600],code:[12,60],
+  upload:[5,3600],put:[160,600],download:[200,600],publish:[25,600],apply:[4,3600]};
+ if(typeof action==='string'&&Object.hasOwn(limits,action)){
+  const [max,seconds]=limits[action];
+  const slot=digest(JSON.stringify([me,action,Math.floor(now/(seconds*1000))]));
+  check(await db.take(slot,max),'Too many attempts. Wait a few minutes before trying again.');
+ }
+ const restricted=async uid=>(await read(digest('restriction:'+uid)))?.active===true;
+ const blocked=async(uid,other)=>!!await read(digest('blocked:'+JSON.stringify([uid,other])));
+ if(['apply','publish','upload','put','start','message','confirm'].includes(action))
+  check(!await restricted(me),'Marketplace activity restricted. Contact SolvaHub.');
+ if(action==='reports'){
+  check(admin);
+  const rows=await db.list({topic:'report'},b.cursor&&id(b.cursor));
+  return {items:await Promise.all(rows.map(async row=>{
+   const report=JSON.parse(row.payload);
+   return {...report,key:row.$id,date:row.$createdAt,restricted:await restricted(report.subject)};
+  })),cursor:rows.length===25?rows.at(-1).$id:null};
+ }
+ if(action==='moderate'){
+  check(admin);
+  const report=await db.get(ledger,id(b.id));
+  check(report?.topic==='report'&&['restrict','restore','resolve'].includes(b.mode));
+  const data=JSON.parse(report.payload);
+  if(b.mode==='resolve'){
+   await db.save(ledger,b.id,{payload:JSON.stringify({...data,resolved:true,reviewer:me,reviewedAt:now})});
+  }else{
+   check(data.subject!==me);
+   await db.save(ledger,digest('restriction:'+data.subject),{topic:'restriction',seller:data.subject,buyer:'',
+    payload:JSON.stringify({active:b.mode==='restrict',reviewer:me,at:now,report:b.id})});
+  }
+  return {};
+ }
+ const chunkSize=192*1024;
+ const partId=(asset,index)=>digest('asset:'+id(asset)+':'+index);
+ const fileKey=()=>{
+  check(/^[a-f0-9]{64}$/i.test(env.MARKET_FILES_V1||''),'File service unavailable');
+  return Buffer.from(env.MARKET_FILES_V1,'hex');
+ };
+ if(action==='upload'||action==='put'){
+  check(sellerMode&&await allowed(me));
+  if(action==='upload'){
+   fileKey();
+   const product=await draft('products',b.id);
+   check(product.kind==='digital'&&Number.isSafeInteger(b.size)&&b.size>10&&b.size<=12*1024*1024,'Choose a digital file up to 12 MiB.');
+   check(['pdf','epub','mp3','mp4'].includes(b.ext),'Supported formats are PDF, EPUB, MP3 and MP4.');
+   const asset=randomUUID(),parts=Math.ceil(b.size/chunkSize);
+   await add(asset,'asset',me,'',{listing:b.id,size:b.size,ext:b.ext,parts});
+   return {asset,parts,chunkSize};
+  }
+  const asset=id(b.asset),meta=await read(asset),i=b.index;
+  check(meta?.seller===me&&Number.isInteger(i)&&i>=0&&i<meta.parts&&now-Date.parse(meta.date)<3600000);
+  check(typeof b.data==='string'&&b.data.length<=chunkSize*4/3);
+  const bytes=Buffer.from(b.data,'base64');
+  check(bytes.length===Math.min(chunkSize,meta.size-i*chunkSize)&&bytes.toString('base64')===b.data);
+  if(i===0){
+   const magic=bytes.subarray(0,64).toString('latin1');
+   check(({pdf:magic.startsWith('%PDF-'),epub:magic.startsWith('PK\x03\x04')&&magic.includes('application/epub+zip'),
+    mp3:magic.startsWith('ID3')||(bytes[0]===255&&(bytes[1]&224)===224),mp4:magic.slice(4,8)==='ftyp'})[meta.ext],
+    'File contents do not match the format.');
+  }else check(await db.get('market_files',partId(asset,i-1)),'Upload parts in sequence.');
+  const key=partId(asset,i),iv=randomBytes(12);
+  const cipher=createCipheriv('aes-256-gcm',fileKey(),iv);
+  cipher.setAAD(Buffer.from(key));
+  const ciphertext=Buffer.concat([cipher.update(bytes),cipher.final()]);
+  await db.add('market_files',key,{asset,payload:Buffer.concat([iv,cipher.getAuthTag(),ciphertext]).toString('base64')});
+  return {};
+ }
  if(action==='access'||action==='apply'){
   const key=applicationKey(me);
   let entry=await read(key);
@@ -70,7 +138,7 @@ export async function market(db,user,b,env,now=Date.now()){
  }
  async function publicRow(t,k){
   const row=await db.get(types[t],id(k)),pin=await read(binding(t,k));
-  check(row&&pin&&(await allowed(pin.seller))&&row.$updatedAt===pin.version,'Listing unavailable. Ask the owner to republish.');
+  check(row&&pin&&(await allowed(pin.seller))&&!await restricted(pin.seller)&&row.$updatedAt===pin.version,'Listing unavailable. Ask the owner to republish.');
   if(t==='service_provider_drafts'){
    const source=await db.get(t,k);
    check(source?.publicationConsent==='yes'&&source.$updatedAt===pin.sourceVersion,'Provider listing needs review');
@@ -91,7 +159,7 @@ export async function market(db,user,b,env,now=Date.now()){
    check(!await db.get(types[table],key),'Existing listing requires admin review');
    await add(lock,'owner',me,'',{});
   }else check(old.seller===me);
-  let data,link;
+  let data,file;
   if(table==='service_provider_drafts'){
    const {businessName,trade,area,description,phone,contactEmail,pricingNote}=r;
    check(r.publicationConsent==='yes'&&businessName?.trim()&&trade&&area&&description?.trim()&&(phone||contactEmail),'Save consent and a business contact first');
@@ -110,17 +178,22 @@ export async function market(db,user,b,env,now=Date.now()){
     await draft('merchants',store.merchantId);
     check((await publicRow('storefronts',storefrontId)).pin.seller===me);
     check(['physical','service','digital'].includes(kind)&&['USD','XCD'].includes(currency)&&Number.isSafeInteger(priceMinor)&&priceMinor>0&&priceMinor<=100000000,'Choose a positive price and a physical, service or digital product');
-    if(kind==='digital')link=delivery(b.link);
+    if(kind==='digital'){
+     const asset=id(b.asset),meta=await read(asset);
+     check(meta?.seller===me&&meta.listing===key&&meta.parts&&await db.get('market_files',partId(asset,meta.parts-1)),'Finish uploading the file first.');
+     file={asset,parts:meta.parts,size:meta.size,ext:meta.ext};
+    }
     data={name,description,kind,currency,priceMinor,storefrontId};
    }
   }
   const published=await db.save(types[table],key,data);
-  await db.save(ledger,lock,{payload:JSON.stringify({version:published.$updatedAt,sourceVersion:r.$updatedAt,link})});
+  await db.save(ledger,lock,{payload:JSON.stringify({version:published.$updatedAt,sourceVersion:r.$updatedAt,file})});
   return {message:'Published. Refresh the marketplace or directory to view.'};
  }
  if(action==='start'){
   check(['products','service_provider_drafts'].includes(table));
   const {row,pin}=await publicRow(table,b.id);
+  check(!await blocked(pin.seller,me)&&!await blocked(me,pin.seller),'Conversation unavailable.');
   check(pin.seller!==me,'Use a separate customer account');
   let details={name:row.businessName,kind:'inquiry'};
   if(table==='products'){
@@ -128,7 +201,7 @@ export async function market(db,user,b,env,now=Date.now()){
    const store=await publicRow('storefronts',storefrontId);
    check(store.pin.seller===pin.seller&&priceMinor===b.priceMinor&&currency===b.currency&&name===b.name,'Listing changed. Refresh before ordering.');
    details={name,kind,currency,priceMinor,store:store.row.name,method:'cash'};
-   if(kind==='digital')details.link=delivery(pin.link);
+   if(kind==='digital'){check(pin.file,'Seller must upload a protected file before taking orders.');details.file=pin.file}
   }
   check(typeof b.note==='string'&&b.note.trim()&&b.note.length<=600,'Enter a message of up to 600 characters');
   const key=digest('order:'+me+':'+id(b.requestId));
@@ -149,16 +222,64 @@ export async function market(db,user,b,env,now=Date.now()){
  const paidKey=digest('decision:'+key),grantKey=digest('grant:'+key);
  const decision=await read(paidKey),grant=await read(grantKey);
  const digital=o.kind==='digital',paid=decision?.state==='paid';
+ const other=selling?raw.buyer:raw.seller;
+ const refundKey=step=>digest('refund:'+key+':'+step);
+ const refundSteps=['requested','returned','received','disputed'];
+ const [request,returned,received,dispute]=paid?await Promise.all(refundSteps.map(step=>read(refundKey(step)))):[];
+ const refund=received?'refunded':dispute?'disputed':returned?'returned':request?'requested':null;
+ if(action==='block'||action==='unblock'){
+  const target=digest('blocked:'+JSON.stringify([me,other]));
+  if(action==='block')await add(target,'block',me,other,{});
+  else if(await blocked(me,other))await db.remove(ledger,target);
+  return {};
+ }
+ async function report(reason,category){
+  const rowId=digest(JSON.stringify(['report',key,me,category]));
+  await add(rowId,'report',raw.seller,raw.buyer,{reporter:me,subject:other,order:key,category,reason,
+   product:o.name,priceMinor:o.priceMinor,currency:o.currency});
+ }
+ if(action==='report'){
+  check(typeof b.reason==='string'&&b.reason.trim()&&b.reason.length<=600,'Explain what happened in up to 600 characters.');
+  await report(b.reason.trim(),'abuse');return {};
+ }
+ if(action==='refund'){
+  check(paid&&!received&&b.confirmed===true);
+  const step=b.step;
+  if(step==='requested')check(!selling&&!request);
+  else if(step==='returned')check(selling&&request&&!returned);
+  else if(step==='received')check(!selling&&returned);
+  else if(step==='disputed'){
+   check(!selling&&request&&!dispute);
+   await report('Buyer disputed a cash refund. Review the order with both parties.','refund');
+  }else check(false);
+  await add(refundKey(step),'refund',raw.seller,raw.buyer,{step,actor:me,order:key,currency:o.currency,priceMinor:o.priceMinor});
+  return {};
+ }
+ if(action==='download'){
+  const i=b.index;
+  check(!selling&&paid&&digital&&grant&&!received&&o.file&&Number.isInteger(i)&&i>=0&&i<o.file.parts);
+  const k=partId(o.file.asset,i);
+  const part=await db.get('market_files',k);
+  check(part?.asset===o.file.asset);
+  const packed=Buffer.from(part.payload,'base64');
+  const cipher=createDecipheriv('aes-256-gcm',fileKey(),packed.subarray(0,12));
+  cipher.setAAD(Buffer.from(k));
+  cipher.setAuthTag(packed.subarray(12,28));
+  const data=Buffer.concat([cipher.update(packed.subarray(28)),cipher.final()]);
+  return {data:data.toString('base64')};
+ }
  if(action==='thread'){
   const rows=await db.list({topic:key},b.cursor&&id(b.cursor));
   const {name,kind,store,currency,priceMinor,note}=o;
-  return {name,kind,store,currency,priceMinor,note,selling,state:grant?'unlocked':decision?.state||'pending',
+  return {name,kind,store,currency,priceMinor,note,selling,refund,refundAt:received?.date,cashReturned:!!returned,blocked:await blocked(me,other),state:received?'refunded':grant?'unlocked':decision?.state||'pending',
    date:raw.$createdAt,paidAt:paid?decision.date:null,
    messages:rows.map(r=>({...JSON.parse(r.payload),date:r.$createdAt})).reverse(),
    cursor:rows.length===25?rows.at(-1).$id:null,
-   link:grant&&!selling?delivery(o.link):undefined};
+   file:grant&&!selling&&!received&&o.file?{parts:o.file.parts,ext:o.file.ext,size:o.file.size}:undefined,
+   link:grant&&!selling&&!received&&o.link?delivery(o.link):undefined};
  }
  if(action==='message'){
+  check(!await blocked(me,other)&&!await blocked(other,me),'Messaging unavailable.');
   check(typeof b.text==='string'&&b.text.trim()&&b.text.length<=600,'Enter 1–600 characters');
   await add(randomUUID(),key,raw.seller,raw.buyer,{selling,text:b.text.trim()});
   return {};
@@ -170,7 +291,7 @@ export async function market(db,user,b,env,now=Date.now()){
   await add(paidKey,'decision',raw.seller,raw.buyer,{state:action==='cancel'?'cancelled':'paid'});
   return {};
  }
- check(paid&&digital&&!grant&&env.MARKET_SECRET?.length>=32);
+ check(!received&&paid&&digital&&!grant&&env.MARKET_SECRET?.length>=32);
  // A recoverable, order-specific code rotates at each 24-hour anniversary of payment.
  const epoch=Math.floor((now-Date.parse(decision.date))/86400000);
  check(Number.isSafeInteger(epoch)&&epoch>=0);
@@ -200,6 +321,14 @@ export default async ({req,res,error})=>{
  }
  const path=t=>'/tablesdb/solvahub/tables/'+t+'/rows';
  const db={
+  async take(slot,max){
+   const t='market_limits';
+   if(!await this.get(t,slot)){
+    try{await this.add(t,slot,{hits:1});return true}catch(e){if(e.status!==409)throw e}
+   }
+   const r=await api(path(t)+'/'+slot+'/hits/increment','PATCH',{value:1});
+   return r.hits<=max;
+  },
   async get(t,k){try{return await api(path(t)+'/'+id(k))}catch(e){if(e.status!==404)throw e;return null}},
   add:(t,k,data)=>api(path(t),'POST',{rowId:id(k),data,permissions:[]}),
   async save(t,k,data){return await this.get(t,k)?api(path(t)+'/'+id(k),'PATCH',{data}):this.add(t,k,data)},

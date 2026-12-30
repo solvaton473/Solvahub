@@ -1,13 +1,16 @@
 import {market} from './market/index.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-const env={MARKET_SECRET:'x'.repeat(48),MARKET_SELLERS:'owner,second'};
+const env={MARKET_FILES_V1:'ab'.repeat(32),MARKET_SECRET:'x'.repeat(48),MARKET_SELLERS:'owner,second'};
 const start=Date.parse('2026-04-01T00:00Z');
 const link='https://courses.example/book.pdf';
+const file=Buffer.from('%PDF-1.4 test payload');
 const product={name:'Book',currency:'XCD',priceMinor:2500};
 function setup(){
  const map=new Map();
+ const limits=new Map();
  const db={
+  take(k,max){const n=(limits.get(k)||0)+1;limits.set(k,n);return n<=max},
   get:(t,k)=>map.get(t+'/'+k),
   add(t,k,data){if(this.get(t,k))throw Error('duplicate');return this.save(t,k,data)},
   save(t,k,data){
@@ -24,7 +27,13 @@ function setup(){
  draft('storefronts','s',{name:'Shop',merchantId:'m',slug:'shop',theme:'navy'});
  draft('products','p',{storefrontId:'s',kind:'digital',...product});
  draft('service_provider_drafts','svc',{businessName:'Teacher',area:'Islandwide',trade:'Other',description:'Lessons',phone:'+14735555555',publicationConsent:'yes'});
- const publish=(table,id,opts)=>call('owner','publish',{table,id,...opts});
+ const publish=async(table,id,opts)=>{
+  if(opts?.link===link&&db.get(table,id).kind==='digital'){
+   const {asset}=await call('owner','upload',{id,ext:'pdf',size:file.length});
+   await call('owner','put',{asset,index:0,data:file.toString('base64')});opts={asset};
+  }
+  return call('owner','publish',{table,id,...opts});
+ };
  const order=async(kind='digital')=>{
   db.save('products','p',{kind});
   await publish('storefronts','s');
@@ -69,7 +78,7 @@ test('cash confirmation, code rotation, buyer binding, single redemption and rep
  const results=await Promise.allSettled([1,2].map(()=>redeem('buyer',next.code,expires)));
  assert.equal(results.filter(r=>r.status==='fulfilled').length,1);
  await assert.rejects(redeem('buyer',next.code,expires));
- assert.equal((await call('buyer','thread',o)).link,link);
+ assert.equal((await call('buyer','download',{...o,index:0})).data,file.toString('base64'));
  assert.equal((await call('owner','thread',o)).link,undefined);
  await assert.rejects(call('second','thread',o));
 });
@@ -114,6 +123,7 @@ test('marketplace UI drives one cash sale from request to unlocked purchase',asy
   append(...kids){this.children.push(...kids)}
   querySelectorAll(){return this.children}
   setAttribute(k,v){this[k]=v}
+  click(){this.clicked=true}
   remove(){this.isConnected=false}
   addEventListener(){}
   all(){return [this,...this.children.flatMap(c=>c.all())]}
@@ -121,7 +131,7 @@ test('marketplace UI drives one cash sale from request to unlocked purchase',asy
  const auth={getDisplayName:()=>who,market:({action,...data})=>call(who,action,data)};
  const window={SolvaAuth:auth,modal(){root=new Element('panel')},addEventListener(){}};
  const document={createElement:tag=>new Element(tag),getElementById:k=>k==='market-panel'?root:new Element(k)};
- vm.runInNewContext(readFileSync(new URL('../market.js',import.meta.url),'utf8'),{window,document,SolvaAuth:auth,crypto,URL,confirm:()=>true,alert:assert.fail});
+ vm.runInNewContext(readFileSync(new URL('../market.js',import.meta.url),'utf8'),{window,document,SolvaAuth:auth,crypto,URL,Blob,atob,setTimeout:fn=>fn(),confirm:()=>true,alert:assert.fail});
  const find=f=>{const n=root.all().find(f);assert(n,root.all().map(e=>e.textContent).join(' '));return n};
  const click=label=>find(n=>n.textContent===label).onclick();
  const ui=window.SolvaMarket;
@@ -136,7 +146,15 @@ test('marketplace UI drives one cash sale from request to unlocked purchase',asy
  who='buyer';await ui.inbox();await click('View');
  find(n=>n.tag==='input').value=code;
  await click('Unlock purchase');
- assert.equal(find(n=>n.tag==='a').href,link);
+ await click('Download purchase');
+ assert(find(n=>n.download?.endsWith('.pdf')).clicked);
+ await click('Request full refund');
+ who='owner';await ui.inbox(true);await click('View');
+ await click('Record cash returned');
+ who='buyer';await ui.inbox();await click('View');
+ await click('Confirm refund received');
+ assert(!root.all().some(n=>n.textContent==='Download purchase'));
+ find(n=>n.textContent?.includes('Full cash refund confirmed'));
 });
 test('only verified administrator can approve and suspend seller applications',async()=>{
  const {db,call,permissions}=setup();
@@ -165,4 +183,58 @@ test('only verified administrator can approve and suspend seller applications',a
  await run(owner,{...review,previous:'approved',state:'suspended'});
  await assert.rejects(run(candidate,publish));
  await assert.rejects(call('buyer','applications'));
+});
+test('only buyer receipt completes refund and revokes access',async()=>{
+ const {order,call}=setup(),o=await order();
+ const refund=(who,step)=>call(who,'refund',{...o,step,confirmed:true});
+ await assert.rejects(refund('buyer','requested'));
+ await call('owner','confirm',{...o,received:true});
+ const download=who=>call(who,'download',{...o,index:0});
+ await assert.rejects(download('buyer'));
+ await call('buyer','redeem',{...o,...await call('owner','code',o)});
+ await assert.rejects(download('second'));
+ await assert.rejects(refund('owner','requested'));
+ await refund('buyer','requested');
+ await assert.rejects(refund('buyer','received'));
+ await refund('owner','returned');
+ await assert.rejects(refund('owner','received'));
+ await refund('buyer','disputed');
+ assert.equal((await download('buyer')).data,file.toString('base64'));
+ await refund('buyer','received');
+ await assert.rejects(download('buyer'));
+ await assert.rejects(refund('buyer','received'));
+ assert.equal((await call('owner','thread',o)).state,'refunded');
+});
+test('blocking, reports and rate limits isolate accounts',async()=>{
+ const {order,call,db}=setup(),o=await order();
+ await call('buyer','block',o);
+ await assert.rejects(call('owner','message',{...o,text:'hi'}));
+ await call('buyer','unblock',o);
+ await call('buyer','report',{...o,reason:'abuse'});
+ await assert.rejects(call('buyer','reports'));
+ const admin=b=>market(db,{$id:'admin',status:true,email:'a@example.com',emailVerification:true},b,{...env,MARKET_ADMIN_EMAIL:'a@example.com'});
+ const [{key,subject}]=(await admin({action:'reports'})).items;
+ assert.equal(subject,'owner');
+ await admin({action:'moderate',id:key,mode:'restrict'});
+ await assert.rejects(call('owner','message',{...o,text:'hi'}));
+ await admin({action:'moderate',id:key,mode:'restore'});
+ for(let i=0;i<24;i++)await call('buyer','message',{...o,text:'hi'});
+ await assert.rejects(call('buyer','message',{...o,text:'hi'}),/Too many/);
+ await call('buyer','message',{...o,text:'hi'},start+60000);
+});
+test('private upload rejects skipped chunks, mismatched formats and foreign owners',async()=>{
+ const {call,publish}=setup();
+ const {asset,chunkSize}=await call('owner','upload',{id:'p',size:192*1024+5,ext:'pdf'});
+ const put=(user,index,bytes)=>call(user,'put',{asset,index,data:bytes.toString('base64')});
+ await publish('storefronts','s');
+ await assert.rejects(publish('products','p',{asset}));
+ await assert.rejects(put('owner',1,Buffer.alloc(5)));
+ const data=Buffer.alloc(chunkSize);
+ await assert.rejects(put('owner',0,data));
+ file.copy(data);
+ await assert.rejects(put('second',0,data));
+ await put('owner',0,data);
+ await assert.rejects(put('owner',0,data));
+ await put('owner',1,Buffer.alloc(5));
+ await publish('products','p',{asset});
 });
