@@ -1,4 +1,6 @@
-import {createHash,createHmac,timingSafeEqual,randomUUID,randomBytes,createCipheriv,createDecipheriv} from 'node:crypto';
+import {createHash,createHmac,timingSafeEqual,randomUUID,randomBytes,createCipheriv,createDecipheriv,publicEncrypt,verify} from 'node:crypto';
+import {readFileSync} from 'node:fs';
+const operatorKey=readFileSync(new URL('./operator.pem',import.meta.url));
 const digest=s=>createHash('sha256').update(s).digest('hex').slice(0,36);
 const check=(ok,message='Unavailable or access denied')=>{
  if(!ok)throw Object.assign(Error(message),{safe:true});
@@ -73,6 +75,39 @@ export async function market(db,user,b,env,now=Date.now()){
   check(/^[a-f0-9]{64}$/i.test(env.MARKET_FILES_V1||''),'File service unavailable');
   return Buffer.from(env.MARKET_FILES_V1,'hex');
  };
+ const reviewKey=asset=>digest('scan:'+id(asset));
+ const latestKey=listing=>digest('latest:'+me+':'+id(listing));
+ const clean=async asset=>(await read(reviewKey(asset)))?.result==='clean';
+ const dataKey=asset=>createHmac('sha256',fileKey()).update('SolvaHub asset v1:'+id(asset)).digest();
+ if(action==='scanStatus'){
+  const asset=(await read(latestKey(b.id)))?.asset;
+  if(!asset)return {};
+  const scan=await read(reviewKey(asset));
+  return {asset,result:scan?.result||'pending',ext:scan?.ext,date:scan?.date};
+ }
+ if(action==='scanQueue'){
+  check(admin);
+  const rows=await db.list({topic:'scanwait'},b.cursor&&id(b.cursor));
+  return {items:rows.map(row=>({...JSON.parse(row.payload),date:row.$createdAt})),cursor:rows.length===25?rows.at(-1).$id:null};
+ }
+ if(action==='scanPart'||action==='scanResult'){
+  check(admin);
+  const asset=id(b.asset),rowId=reviewKey(asset),scan=await read(rowId);
+  check(scan?.asset===asset&&scan.result==='pending','Refresh the review queue.');
+  if(action==='scanPart'){
+   check(Number.isInteger(b.index)&&b.index>=0&&b.index<scan.parts);
+   const part=await db.get('market_files',partId(asset,b.index));
+   check(part?.asset===asset);
+   return {payload:part.payload.slice(64)};
+  }
+  check(['clean','blocked'].includes(b.result)&&typeof b.signature==='string'&&b.signature.length<=1024);
+  check(Number.isSafeInteger(b.time)&&now-b.time<86400000&&b.time<=now+60000,'Scan report expired. Scan again.');
+  const statement=JSON.stringify(['solvahub-scan-v1',asset,scan.hash,scan.ext,scan.size,b.result,b.time]);
+  check(verify('sha256',Buffer.from(statement),operatorKey,Buffer.from(b.signature,'base64')),'Invalid scan signature.');
+  await db.save(ledger,rowId,{topic:'scanned',payload:JSON.stringify({asset,result:b.result,hash:scan.hash,ext:scan.ext,
+    signature:b.signature,time:b.time,reviewer:me})});
+  return {result:b.result};
+ }
  if(action==='upload'||action==='put'){
   check(sellerMode&&await allowed(me));
   if(action==='upload'){
@@ -81,7 +116,8 @@ export async function market(db,user,b,env,now=Date.now()){
    check(product.kind==='digital'&&Number.isSafeInteger(b.size)&&b.size>10&&b.size<=12*1024*1024,'Choose a digital file up to 12 MiB.');
    check(['pdf','epub','mp3','mp4'].includes(b.ext),'Supported formats are PDF, EPUB, MP3 and MP4.');
    const asset=randomUUID(),parts=Math.ceil(b.size/chunkSize);
-   await add(asset,'asset',me,'',{listing:b.id,size:b.size,ext:b.ext,parts});
+   const recovery=publicEncrypt({key:operatorKey,oaepHash:'sha256'},dataKey(asset)).toString('base64');
+   await add(asset,'asset',me,'',{listing:b.id,size:b.size,ext:b.ext,parts,recovery});
    return {asset,parts,chunkSize};
   }
   const asset=id(b.asset),meta=await read(asset),i=b.index;
@@ -94,12 +130,19 @@ export async function market(db,user,b,env,now=Date.now()){
    check(({pdf:magic.startsWith('%PDF-'),epub:magic.startsWith('PK\x03\x04')&&magic.includes('application/epub+zip'),
     mp3:magic.startsWith('ID3')||(bytes[0]===255&&(bytes[1]&224)===224),mp4:magic.slice(4,8)==='ftyp'})[meta.ext],
     'File contents do not match the format.');
-  }else check(await db.get('market_files',partId(asset,i-1)),'Upload parts in sequence.');
+  }
+  const previous=i===0?'':(await db.get('market_files',partId(asset,i-1)))?.payload.slice(0,64);
+  check(previous!==undefined,'Upload parts in sequence.');
+  const hash=createHash('sha256').update(previous).update(bytes).digest('hex');
   const key=partId(asset,i),iv=randomBytes(12);
-  const cipher=createCipheriv('aes-256-gcm',fileKey(),iv);
+  const cipher=createCipheriv('aes-256-gcm',dataKey(asset),iv);
   cipher.setAAD(Buffer.from(key));
   const ciphertext=Buffer.concat([cipher.update(bytes),cipher.final()]);
-  await db.add('market_files',key,{asset,payload:Buffer.concat([iv,cipher.getAuthTag(),ciphertext]).toString('base64')});
+  await db.add('market_files',key,{asset,payload:hash+Buffer.concat([iv,cipher.getAuthTag(),ciphertext]).toString('base64')});
+  if(i===meta.parts-1){
+   await add(reviewKey(asset),'scanwait',me,'',{asset,result:'pending',ext:meta.ext,size:meta.size,parts:meta.parts,recovery:meta.recovery,hash});
+   await db.save(ledger,latestKey(meta.listing),{topic:'latest',seller:me,buyer:'',payload:JSON.stringify({asset})});
+  }
   return {};
  }
  if(action==='access'||action==='apply'){
@@ -181,6 +224,7 @@ export async function market(db,user,b,env,now=Date.now()){
     if(kind==='digital'){
      const asset=id(b.asset),meta=await read(asset);
      check(meta?.seller===me&&meta.listing===key&&meta.parts&&await db.get('market_files',partId(asset,meta.parts-1)),'Finish uploading the file first.');
+     check(await clean(asset),'File pending security review or blocked.');
      file={asset,parts:meta.parts,size:meta.size,ext:meta.ext};
     }
     data={name,description,kind,currency,priceMinor,storefrontId};
@@ -201,7 +245,7 @@ export async function market(db,user,b,env,now=Date.now()){
    const store=await publicRow('storefronts',storefrontId);
    check(store.pin.seller===pin.seller&&priceMinor===b.priceMinor&&currency===b.currency&&name===b.name,'Listing changed. Refresh before ordering.');
    details={name,kind,currency,priceMinor,store:store.row.name,method:'cash'};
-   if(kind==='digital'){check(pin.file,'Seller must upload a protected file before taking orders.');details.file=pin.file}
+   if(kind==='digital'){check(pin.file&&await clean(pin.file.asset),'Seller must upload a protected file before taking orders.');details.file=pin.file}
   }
   check(typeof b.note==='string'&&b.note.trim()&&b.note.length<=600,'Enter a message of up to 600 characters');
   const key=digest('order:'+me+':'+id(b.requestId));
@@ -258,11 +302,12 @@ export async function market(db,user,b,env,now=Date.now()){
  if(action==='download'){
   const i=b.index;
   check(!selling&&paid&&digital&&grant&&!received&&o.file&&Number.isInteger(i)&&i>=0&&i<o.file.parts);
+  check(await clean(o.file.asset),'File unavailable pending review.');
   const k=partId(o.file.asset,i);
   const part=await db.get('market_files',k);
   check(part?.asset===o.file.asset);
-  const packed=Buffer.from(part.payload,'base64');
-  const cipher=createDecipheriv('aes-256-gcm',fileKey(),packed.subarray(0,12));
+  const packed=Buffer.from(part.payload.slice(64),'base64');
+  const cipher=createDecipheriv('aes-256-gcm',dataKey(o.file.asset),packed.subarray(0,12));
   cipher.setAAD(Buffer.from(k));
   cipher.setAuthTag(packed.subarray(12,28));
   const data=Buffer.concat([cipher.update(packed.subarray(28)),cipher.final()]);

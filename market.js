@@ -37,7 +37,7 @@ async function upload(file,id,progress){
   for(let n=0;n<bytes.length;n+=8192)binary+=String.fromCharCode(...bytes.subarray(n,n+8192));
   await call({action:'put',asset,index,data:btoa(binary)});
  }
- progress.textContent='Uploaded. Publishing…';return asset;
+ progress.textContent='File queued for security review. Reopen Publish after approval.';return asset;
 }
 function purchase(root,r,run,reload,id){
  if(r.file){
@@ -95,14 +95,62 @@ async function reports(cursor){
  }
  if(r.cursor)root.append(button('Older reports',()=>reports(r.cursor)));
 }
-function publish(table,p){
+function saveJson(data,name){
+ const url=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
+ const a=el('a','Save');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+async function scans(cursor){
+ const root=panel('Admin · File review');if(!root)return;
+ const r=await call({action:'scanQueue',cursor});
+ root.append(button('Seller applications',()=>review()),el('p','Download the encrypted package. Run the SolvaHub operator scan on the enrolled Windows PC. Import only its signed receipt. Files without a passing scan stay private.'));
+ if(!r.items.length)root.append(el('p','No files waiting.'));
+ for(const meta of r.items){
+  const row=el('section');row.className='record';
+  const status=el('p');status.setAttribute('role','status');
+  row.append(el('strong',meta.ext.toUpperCase()+' · '+Math.ceil(meta.size/1024)+' KiB · '+date(meta.date)),el('p',meta.asset));
+  row.append(button('Save encrypted package',async()=>{
+   const parts=[];
+   for(let index=0;index<meta.parts;index++){
+    if(!root.isConnected)return;
+    status.textContent='Preparing '+(index+1)+' of '+meta.parts;
+    parts.push((await call({action:'scanPart',asset:meta.asset,index})).payload);
+   }
+   if(!root.isConnected)return;
+   saveJson({meta,parts},meta.asset+'.solvascan');
+   status.textContent='Package prepared. Return with the signed scan receipt.';
+  }));
+  const input=field(row,'Signed receipt','file');input.accept='.json';
+  row.append(button('Verify receipt',async()=>{
+   const f=input.files[0];if(!f||f.size>4096)throw Error('Choose a scan receipt.');
+   const {asset,result,signature,time}=JSON.parse(await f.text());
+   if(asset!==meta.asset)throw Error('Receipt belongs to a different file.');
+   await call({action:'scanResult',asset,result,time,signature});
+   if(root.isConnected)await scans(cursor);
+  }),status);root.append(row);
+ }
+ if(r.cursor)root.append(button('Older uploads',()=>scans(r.cursor)));
+}
+async function publish(table,p){
  const root=panel('Publish · '+(p.name||p.businessName));if(!root)return;
  root.append(el('p',table==='service_provider_drafts'?'Your service details, phone and email will be public. Save consent first.':'Publish your saved listing. Store descriptions and product details will be public.'));
  const file=p.kind==='digital'?field(root,'Protected file · PDF, EPUB, MP3 or MP4 · up to 12 MiB','file'):null;
  if(file)file.accept='.pdf,.epub,.mp3,.mp4';
  const progress=el('p');progress.setAttribute('role','status');root.append(progress);
- root.append(button('Publish listing',async()=>{
-  const r=await call({action:'publish',table,id:p.$id,asset:file?await upload(file.files[0],p.$id,progress):undefined});
+ let approved;
+ if(file){
+  const latest=await call({action:'scanStatus',id:p.$id});
+  if(!root.isConnected)return;
+  if(latest.asset)root.append(el('p','Latest upload · '+latest.ext+' · '+date(latest.date)+' · '+latest.result));
+  root.append(el('p','Files must pass security review before sale. Reopen Publish to check the result. A new upload replaces the current submission for future sales.'));
+  root.append(button('Submit for scanning',async()=>{
+   await upload(file.files[0],p.$id,progress);
+   if(root.isConnected)await publish(table,p);
+  }));
+  if(latest.result!=='clean')return;
+  approved=latest.asset;
+ }
+ root.append(button(file?'Publish scanned file':'Publish listing',async()=>{
+  const r=await call({action:'publish',table,id:p.$id,asset:approved});
   root.replaceChildren(el('p',r.message),button('Back',()=>SolvaCommerce.open(table)));
  }));
 }
@@ -115,6 +163,7 @@ function start(table,p){
  const root=panel(table==='products'?'Pay cash in person':'Request a quote');if(!root)return;
  root.append(el('h3',p.name||p.businessName),el('p',amount(p)));
  if(table==='products')root.append(el('p','One item. Arrange pickup with the seller here. No money is taken online.'+(p.kind==='digital'?' After payment, ask for your access code.':'')));
+ const terms=el('a','Read refund, dispute and privacy policies');terms.href='policies.html';terms.target='_blank';terms.rel='noopener noreferrer';root.append(terms);
  const note=field(root,'Message to the provider or store · 600 characters max');
  const requestId=crypto.randomUUID();
  root.append(button(table==='products'?'Request cash order':'Send inquiry',async()=>{
@@ -209,7 +258,7 @@ async function access(){
 async function review(cursor){
  const root=panel('Admin · Seller applications');if(!root)return;
  const r=await call({action:'applications',cursor});
- root.append(button('Safety & refunds',()=>reports()),button('Refresh list',()=>review()),el('p','Approval permits public listings and cash confirmations. Suspension stops new orders and confirmations. Withdraw existing listings separately.'));
+ root.append(button('File review',()=>scans()),button('Safety & refunds',()=>reports()),button('Refresh list',()=>review()),el('p','Approval permits public listings and cash confirmations. Suspension stops new orders and confirmations. Withdraw existing listings separately.'));
  if(!r.items.length)root.append(el('p','No applications yet.'));
  for(const item of r.items){
   const row=el('section');row.className='record';
